@@ -583,3 +583,41 @@ h3 {
     min-height: 52px;
   }
 }
+
+.category-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 12px;
+  color: #33566c;
+  font-size: 0.875rem;
+}
+
+.category-progress progress {
+  flex: 1 1 110px;
+  max-width: 220px;
+  accent-color: #147694;
+}
+
+.photo-retry-group {
+  padding: 5px 8px;
+  border: 1px solid #aebdca;
+  border-radius: 6px;
+  background: #fff;
+  color: #1d576c;
+  font: inherit;
+  cursor: pointer;
+}
+
+.photo-placeholder {
+  aspect-ratio: 4 / 3;
+  background: #e9f0f4;
+}
+
+.category-progress[hidden],
+.photo-retry-group[hidden],
+.photo-card [hidden],
+.empty-photos[hidden] {
+  display: none;
+}

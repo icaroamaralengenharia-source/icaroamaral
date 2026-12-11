@@ -206,11 +206,11 @@
         const isLastMastroPage = category.id === "mastro" && index === groups.length - 1;
         const cells = Array.from({ length: 4 }, (_, cellIndex) => {
           const photo = group[cellIndex];
-          return `<td class="photo-cell">${photo ? `<img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.name)}">` : ""}</td>`;
+          return `<td class="photo-cell">${photo ? `<img src="${escapeHtml(photo.url)}" alt="${escapeHtml(photo.name)}" data-report-photo-id="${escapeHtml(photo.id || "")}">` : ""}</td>`;
         });
         const legend = visit.legends[category.id] || category.defaultLegend;
         pages.push(`
-          <section class="report-page photo-page">
+          <section class="report-page photo-page" data-report-photo-group="${category.id}">
             <header class="report-header photo-report-header">
               ${reportLogo(visit)}
             </header>
