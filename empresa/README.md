@@ -19,17 +19,17 @@ Abra http://127.0.0.1:5501/ ou http://127.0.0.1:5501/empresa/. Para outra porta,
 - `build.mjs`: gera `../index.html` (página inicial) e `empresa/index.html`, sem Tailwind/CDN. Os dois documentos compartilham o conteúdo da configuração e usam os recursos de `empresa/`. O build atualiza a página inicial; não sobrescreve `sistemas.html`.
 - `app.mjs`: diálogos, foco, validação e abertura explícita do WhatsApp.
 - `styles.css`: estilos limitados à página MAR, incluindo celular, paisagem, foco e movimento reduzido.
-- `business-card.css`: composição da apresentação, menu, chamada de contato, bloco Ícaro Amaral e referências visuais.
-- `assets/` e `fonts/`: recursos locais. As imagens integrais e a assinatura da visualização arquitetônica são preservadas. As variantes só reduzem resolução/compressão; o enquadramento dos cards é feito por CSS.
+- `business-card.css`: composição da apresentação, chamadas de contato, bloco do escritório e silhueta discreta no topo.
+- `assets/` e `fonts/`: recursos locais. A visualização arquitetônica teve a assinatura removida a pedido do proprietário, mantendo as dimensões e a composição. O original assinado permanece nas referências fora dos recursos atuais. As variantes usam resolução/compressão adequadas; o enquadramento dos cards é feito por CSS.
 - `assets/panorama-arquitetonico-1536.webp` e variante de 768 px: nova ilustração arquitetônica decorativa do rodapé, criada com IA para a página. O PNG original também está preservado em `assets/`.
 
-As referências originais completas permanecem em `mar-empresa/referencias-originais/mar_codex`, fora da pasta pública do site. O build usa apenas os recursos locais atuais. A apresentação informa logo no início os serviços e a região confirmada pelo proprietário: Vitória da Conquista, Jequié e região — Bahia. Preserva fotos grandes e arredondadas, fundo suave e panorama do rodapé.
+As referências originais completas permanecem em `mar-empresa/referencias-originais/mar_codex`, fora da pasta pública do site. O build usa apenas os recursos locais atuais. A apresentação informa os serviços e a região confirmada: Vitória da Conquista, Jequié e região — Bahia. O bloco institucional descreve o escritório, especializado em recuperação estrutural, fiscalização e gestão de obras e projetos estruturais, arquitetônicos, elétricos, hidrossanitários e de combate a incêndio. Mantém os títulos originais, fotos grandes e arredondadas e o panorama do rodapé, com uma cópia decorativa no topo. O menu, “Ver serviços”, o botão “Sistemas” e o cabeçalho da galeria foram removidos conforme os prints solicitados.
 
 ## Sistemas e acesso separado
 
 `../sistemas.html` conserva integralmente o HTML da antiga página inicial, a partir dos bytes do commit `62df1c8c776a0a240699d450059455c79b797988`. O arquivo permanece na mesma raiz, mantendo a resolução dos links e recursos relativos. Os includes do bloqueio por senha são os mesmos; os arquivos `assets/site-access-gate.js` e `.css` não foram modificados. Os aplicativos e seus próprios acessos permanecem intactos.
 
-A apresentação pública não carrega os estilos ou o script do bloqueio. O menu “Sistemas” leva à página separada que mantém o bloqueio existente. Não adicionar `<base>` à página preservada.
+A apresentação pública não carrega os estilos ou o script do bloqueio. O botão público “Sistemas” foi retirado, mas o endereço `/sistemas.html` permanece disponível diretamente e mantém o bloqueio existente. Não adicionar `<base>` à página preservada.
 
 ## Contato e privacidade
 

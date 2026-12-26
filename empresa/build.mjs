@@ -16,7 +16,6 @@ const icon = (type) => {
 function renderPage(isHome) {
 const assetBase = isHome ? './' + site.route : './';
 const asset = relative => assetBase + relative.replace(/^\.\//, '');
-const currentPath = isHome ? paths.home : paths.company;
 const greeting = whatsappUrl('Olá! Gostaria de conversar sobre um serviço da MAR Engenharia & Arquitetura.');
 const image = (key, variant = 'card') => {
   const item = images[key];
@@ -59,29 +58,26 @@ const markup = `<!doctype html>
   <link rel="preload" href="${asset('./fonts/montserrat-300.ttf')}" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="${asset('./fonts/fonts.css')}">
   <link rel="stylesheet" href="${asset('./styles.css')}?v=20261226-2">
-  <link rel="stylesheet" href="${asset('./business-card.css')}?v=20261226-3">
-  <script type="module" src="${asset('./app.mjs')}?v=20261226-3"></script>
+  <link rel="stylesheet" href="${asset('./business-card.css')}?v=20261226-4">
+  <script type="module" src="${asset('./app.mjs')}?v=20261226-4"></script>
 </head>
 <body class="mar-page">
   <div class="mar-site-content">
+  <div class="top-skyline" aria-hidden="true"><img src="${asset('./assets/panorama-arquitetonico-1536.webp')}" srcset="${asset('./assets/panorama-arquitetonico-768.webp')} 768w, ${asset('./assets/panorama-arquitetonico-1536.webp')} 1536w" sizes="(min-width: 1286px) 900px, (min-width: 600px) 70vw, 100vw" width="1536" height="512" alt="" decoding="async"></div>
   <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
   <header class="mar-header">
     <a class="brand-home" href="${escape(paths.home)}" aria-label="MAR Engenharia e Arquitetura — início"><h1>MAR</h1><p class="brand-subtitle">Engenharia &amp; Arquitetura</p><p id="introTitle" class="brand-tagline">${escape(presentation.headline)}</p></a>
-    <nav class="main-nav" aria-label="Menu principal"><a href="${escape(currentPath)}#servicos">Serviços</a><a href="${escape(paths.company)}"${isHome ? '' : ' aria-current="page"'}>Empresa</a><a href="${escape(currentPath)}#contato">Contato</a></nav>
-    <a class="systems-link" href="${escape(paths.systems)}" aria-label="Sistemas — área restrita">Sistemas</a>
   </header>
   <main id="conteudo" class="mar-main">
     <section class="mar-intro" aria-labelledby="introTitle">
       <div><p class="service-area">${escape(presentation.serviceArea)}</p></div>
-      <div class="intro-actions"><a class="button-primary" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a><a class="text-link" href="${escape(currentPath)}#servicos">Ver serviços</a></div>
+      <div class="intro-actions"><a class="button-primary" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a></div>
     </section>
     <section id="servicos" aria-label="Serviços principais"><div class="service-grid">${cards}</div></section>
     <section id="sobre" class="about-section" aria-labelledby="aboutTitle">
-      <div class="about-mark" aria-hidden="true">IA</div>
-      <div class="about-copy"><span class="eyebrow">Engenharia &amp; Arquitetura</span><h2 id="aboutTitle">${escape(presentation.professionalName)}</h2><p>${escape(presentation.introduction)}</p><p>${escape(presentation.nextStep)}</p><p class="about-location">${escape(presentation.serviceArea)}</p></div>
+      <div class="about-copy"><span class="eyebrow">${escape(presentation.officeName)}</span><h2 id="aboutTitle">${escape(presentation.officeTitle)}</h2><p>${escape(presentation.introduction)}</p><p>${escape(presentation.nextStep)}</p><p class="about-location">${escape(presentation.serviceArea)}</p></div>
     </section>
-    <section id="referencias" class="reference-section" aria-labelledby="referenceTitle">
-      <header><span class="eyebrow">Arquitetura &amp; Construção</span><h2 id="referenceTitle">Imagens e referências</h2><p>Fotografia de edificação e visualização arquitetônica, identificadas nas legendas.</p></header>
+    <section id="referencias" class="reference-section" aria-label="Imagens de arquitetura e construção">
       <div class="reference-grid">${referenceData}</div>
     </section>
     <section id="contato" class="final-contact" aria-labelledby="finalContactTitle">

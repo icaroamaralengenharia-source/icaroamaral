@@ -4,8 +4,8 @@ export const site = {
   basePath: '/',
   route: 'empresa/',
   brand: 'MAR Engenharia & Arquitetura',
-  title: 'MAR Engenharia & Arquitetura | Ícaro Amaral',
-  description: 'Projetos, obras, recuperação de estruturas e perícias de engenharia em Vitória da Conquista, Jequié e região, na Bahia. Conheça a MAR e fale com Ícaro Amaral.',
+  title: 'MAR Engenharia & Arquitetura',
+  description: 'Escritório especializado em recuperação estrutural, fiscalização e gestão de obras e projetos de engenharia em Vitória da Conquista, Jequié e região — Bahia.',
 };
 export const contact = {
   phone: '(77) 98121-4968',
@@ -22,10 +22,10 @@ export const images = {
     caption: 'Edificação em construção',
   },
   architecture: {
-    src: './assets/visualizacao-complexo-comercial.webp',
-    srcset: './assets/visualizacao-complexo-comercial-640.webp 640w, ./assets/visualizacao-complexo-comercial-1000.webp 1000w, ./assets/visualizacao-complexo-comercial.webp 1672w',
+    src: './assets/visualizacao-complexo-comercial.webp?v=20261226-4',
+    srcset: './assets/visualizacao-complexo-comercial-640.webp?v=20261226-4 640w, ./assets/visualizacao-complexo-comercial-1000.webp?v=20261226-4 1000w, ./assets/visualizacao-complexo-comercial.webp?v=20261226-4 1672w',
     width: 1672, height: 941,
-    alt: 'Visualização arquitetônica de complexo comercial ao entardecer, com assinatura Ícaro Amaral',
+    alt: 'Visualização arquitetônica de complexo comercial ao entardecer',
     caption: 'Visualização arquitetônica de complexo comercial',
   },
   judicial: {
@@ -39,11 +39,12 @@ export const images = {
 export const services = [
   {
     id: 'estruturas', title: 'Recuperação de Estruturas', cardLabel: 'Estruturas e Obras', image: 'building',
-    related: ['Projetos Estruturais', 'Execução de Obras', 'Gestão e Acompanhamento'],
-    description: 'Soluções de engenharia para recuperação de estruturas e projetos estruturais, com execução de obras, gestão e acompanhamento das etapas contratadas.',
+    related: ['Projetos Estruturais', 'Fiscalização de Obras', 'Execução de Obras', 'Gestão e Acompanhamento'],
+    description: 'Soluções de engenharia para recuperação estrutural e projetos estruturais, com fiscalização de obras, execução, gestão e acompanhamento das etapas contratadas.',
     activities: [
       'Recuperação de estruturas: diagnóstico, reforço e intervenções nos elementos estruturais.',
       'Projetos estruturais para obras, ampliações e intervenções.',
+      'Fiscalização de obras, com acompanhamento técnico dos serviços e da qualidade.',
       'Execução de obras conforme os projetos e o escopo contratado.',
       'Gestão e acompanhamento de etapas, prazos, custos e qualidade.',
     ],
@@ -52,10 +53,10 @@ export const services = [
   {
     id: 'arquitetura', title: 'Projetos Arquitetônicos de Alto Padrão', cardLabel: 'Arquitetura e Regularização', image: 'architecture',
     related: ['Projetos Complementares', 'Habite-se', 'Regularização de Imóveis', 'Reformas e Retrofit'],
-    description: 'Projetos arquitetônicos de alto padrão e projetos complementares, com apoio técnico aos processos de habite-se e regularização de imóveis, reformas e retrofit.',
+    description: 'Projetos arquitetônicos e complementares elétricos, hidrossanitários e de combate a incêndio, com apoio técnico aos processos de habite-se e regularização de imóveis, reformas e retrofit.',
     activities: [
       'Projetos arquitetônicos de alto padrão, do estudo inicial ao detalhamento.',
-      'Projetos complementares conforme as necessidades do empreendimento.',
+      'Projetos elétricos, hidrossanitários e de combate a incêndio conforme as necessidades do empreendimento.',
       'Documentação técnica para processos de habite-se.',
       'Regularização de imóveis junto aos órgãos competentes.',
       'Projetos para reformas e retrofit.',
@@ -91,9 +92,10 @@ export const institutional = {
 export const presentation = {
   headline: 'Projetos, obras, recuperação de estruturas e perícias de engenharia.',
   serviceArea: 'Vitória da Conquista, Jequié e região — Bahia',
-  professionalName: 'Ícaro Amaral',
-  introduction: 'Converse com Ícaro Amaral sobre seu projeto, sua obra ou a avaliação técnica de um imóvel.',
-  nextStep: 'Apresente sua necessidade para definir o serviço e os próximos passos.',
+  officeName: 'MAR Engenharia & Arquitetura',
+  officeTitle: 'O escritório',
+  introduction: 'Escritório especializado em recuperação estrutural, fiscalização e gestão de obras.',
+  nextStep: 'Desenvolvimento de projetos estruturais, arquitetônicos, elétricos, hidrossanitários e de combate a incêndio.',
   samples: [
     { image: 'building', kind: 'Fotografia' },
     { image: 'architecture', kind: 'Visualização arquitetônica' },

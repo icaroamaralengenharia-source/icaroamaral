@@ -37,11 +37,11 @@ O Pexels permite uso gratuito, inclusive em sites comerciais, e edição. A atri
 | `assets/edificacao-em-construcao.webp` | `Gemini_Generated_Image_88b47c3155eebe05.webp` | 864 × 1152 px |
 | `assets/visualizacao-complexo-comercial.webp` | `Complexo Comercial Ícaro ao Entardecer.webp` | 1672 × 941 px |
 
-O usuário identificou a primeira como a foto do prédio e determinou seu uso no card 1. A perspectiva traz a assinatura **Ícaro Amaral — Engenharia & Arquitetura**, mantida na imagem. As cópias preservam o conteúdo dos anexos; os enquadramentos são feitos por CSS. Não foram acrescentadas informações sobre cliente, local, autoria de projeto ou execução.
+O usuário identificou a primeira como a foto do prédio e determinou seu uso no card 1. A visualização arquitetônica teve a assinatura removida com edição assistida por IA, a pedido do proprietário, mantendo o enquadramento e as dimensões de 1672 × 941 px. O original fornecido permanece preservado nas referências, fora dos recursos atuais da página. Os enquadramentos de exibição são feitos por CSS. Não foram acrescentadas informações sobre cliente, local, autoria de projeto ou execução.
 
 ## Substituição do modelo estrutural
 
-O modelo estrutural 3D, a antiga foto de inspeção de RDNE Stock project e a fotografia escura do martelo foram retirados da página. A composição clara com prancheta e martelo é a imagem atual do terceiro card. O usuário esclareceu que o material da loja é uma imagem estática: `assets/visualizacao-complexo-comercial.webp`. Essa imagem ocupa o lugar do modelo 3D na galeria do primeiro card, preservando proporção e assinatura, e continua no segundo card e em seu modal. Todas as imagens utilizadas estão incluídas no pacote.
+O modelo estrutural 3D, a antiga foto de inspeção de RDNE Stock project e a fotografia escura do martelo foram retirados da página. A composição clara com prancheta e martelo é a imagem atual do terceiro card. O usuário esclareceu que o material da loja é uma imagem estática: `assets/visualizacao-complexo-comercial.webp`. Essa imagem ocupa o lugar do modelo 3D na galeria do primeiro card, preservando a proporção, e continua no segundo card e em seu modal. A versão atual está sem assinatura, conforme a revisão solicitada pelo proprietário. Todas as imagens utilizadas estão incluídas no pacote.
 
 ## Referências e fontes tipográficas
 
