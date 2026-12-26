@@ -90,7 +90,7 @@ export const institutional = {
   ],
 };
 export const presentation = {
-  headline: 'Projetos, obras, recuperação de estruturas e perícias de engenharia.',
+  headline: 'Fiscalização - Recuperação Estrutural - Execução de Obras - Perícias de Engenharia - Projetos Arquitetônicos e Complementares',
   serviceArea: 'Atendimento em todo o Brasil',
   officeName: 'MAR Engenharia & Arquitetura',
   officeTitle: 'O escritório',

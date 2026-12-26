@@ -19,7 +19,7 @@ Abra http://127.0.0.1:5501/ ou http://127.0.0.1:5501/empresa/. Para outra porta,
 - `build.mjs`: gera `../index.html` (página inicial) e `empresa/index.html`, sem Tailwind/CDN. Os dois documentos compartilham o conteúdo da configuração e usam os recursos de `empresa/`. O build atualiza a página inicial; não sobrescreve `sistemas.html`.
 - `app.mjs`: diálogos, foco, validação e abertura explícita do WhatsApp.
 - `styles.css`: estilos limitados à página MAR, incluindo celular, paisagem, foco e movimento reduzido.
-- `business-card.css`: composição da apresentação, chamadas de contato, bloco do escritório e silhueta discreta no topo.
+- `business-card.css`: composição da apresentação, chamadas de contato, bloco do escritório e silhueta discreta no topo. No computador, as linhas compartilhadas dos cards alinham os subtítulos e “Detalhes”; no celular, os cards mantêm o fluxo natural e seus intervalos.
 - `assets/` e `fonts/`: recursos locais. A visualização arquitetônica teve a assinatura removida a pedido do proprietário, mantendo as dimensões e a composição. O original assinado permanece nas referências fora dos recursos atuais. As variantes usam resolução/compressão adequadas; o enquadramento dos cards é feito por CSS.
 - `assets/panorama-arquitetonico-1536.webp` e variante de 768 px: nova ilustração arquitetônica decorativa do rodapé, criada com IA para a página. O PNG original também está preservado em `assets/`.
 
