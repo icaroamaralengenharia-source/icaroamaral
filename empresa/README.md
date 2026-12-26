@@ -1,6 +1,6 @@
-# MAR Engenharia & Arquitetura — /empresa/
+# MAR Engenharia & Arquitetura — cartão de visitas público
 
-Página estática integrada ao site de Ícaro Amaral, seguindo a estrutura existente de pastas com `index.html`. URL canônica: https://www.icaroamaral.com.br/empresa/. O acesso sem barra deve redirecionar para essa URL, conforme o comportamento de diretórios do GitHub Pages.
+A implementação gera a apresentação pública na página inicial e mantém `/empresa/` como acesso alternativo ao mesmo conteúdo. URL canônica: https://www.icaroamaral.com.br/. O acesso sem barra a `/empresa` redireciona para `/empresa/`, conforme o comportamento de diretórios do GitHub Pages.
 
 ## Executar e editar
 
@@ -13,16 +13,23 @@ npm run check
 npm run preview
 ```
 
-Abra http://127.0.0.1:5501/empresa/. Para outra porta, defina `$env:MAR_PORT = '5502'` antes da prévia. A prévia serve exclusivamente a rota MAR. Não é o servidor das demais páginas do site.
+Abra http://127.0.0.1:5501/ ou http://127.0.0.1:5501/empresa/. Para outra porta, defina `$env:MAR_PORT = '5502'` antes da prévia. O servidor permite conferir a apresentação pública e o bloqueio da página `/sistemas.html`; os demais aplicativos continuam com sua estrutura e servidores próprios.
 
-- `config.mjs`: serviços, imagens, contatos, áreas de atuação, domínio e caminho público. Edite aqui e execute o build para atualizar os cards, assuntos, galerias e metadados em `index.html`.
-- `build.mjs`: gera o HTML estático, sem Tailwind/CDN. O HTML permite ler todos os serviços e usar os contatos mesmo sem JavaScript.
+- `config.mjs`: serviços, imagens, contatos, apresentação, região de atendimento, domínio e caminhos públicos. Edite aqui e execute o build para atualizar os cards, assuntos, galerias e metadados.
+- `build.mjs`: gera `../index.html` (página inicial) e `empresa/index.html`, sem Tailwind/CDN. Os dois documentos compartilham o conteúdo da configuração e usam os recursos de `empresa/`. O build atualiza a página inicial; não sobrescreve `sistemas.html`.
 - `app.mjs`: diálogos, foco, validação e abertura explícita do WhatsApp.
 - `styles.css`: estilos limitados à página MAR, incluindo celular, paisagem, foco e movimento reduzido.
+- `business-card.css`: composição da apresentação, menu, chamada de contato, bloco Ícaro Amaral e referências visuais.
 - `assets/` e `fonts/`: recursos locais. As imagens integrais e a assinatura da visualização arquitetônica são preservadas. As variantes só reduzem resolução/compressão; o enquadramento dos cards é feito por CSS.
 - `assets/panorama-arquitetonico-1536.webp` e variante de 768 px: nova ilustração arquitetônica decorativa do rodapé, criada com IA para a página. O PNG original também está preservado em `assets/`.
 
-As referências originais completas permanecem em `mar-empresa/referencias-originais/mar_codex`, fora da pasta pública do site. O build usa apenas os recursos locais atuais. A revisão visual posiciona a marca e os cards mais acima, dá mais espaço às fotos e usa cantos arredondados, um fundo suave com linhas e gradientes e a nova ilustração no rodapé.
+As referências originais completas permanecem em `mar-empresa/referencias-originais/mar_codex`, fora da pasta pública do site. O build usa apenas os recursos locais atuais. A apresentação informa logo no início os serviços e a região confirmada pelo proprietário: Vitória da Conquista, Jequié e região — Bahia. Preserva fotos grandes e arredondadas, fundo suave e panorama do rodapé.
+
+## Sistemas e acesso separado
+
+`../sistemas.html` conserva integralmente o HTML da antiga página inicial, a partir dos bytes do commit `62df1c8c776a0a240699d450059455c79b797988`. O arquivo permanece na mesma raiz, mantendo a resolução dos links e recursos relativos. Os includes do bloqueio por senha são os mesmos; os arquivos `assets/site-access-gate.js` e `.css` não foram modificados. Os aplicativos e seus próprios acessos permanecem intactos.
+
+A apresentação pública não carrega os estilos ou o script do bloqueio. O menu “Sistemas” leva à página separada que mantém o bloqueio existente. Não adicionar `<base>` à página preservada.
 
 ## Contato e privacidade
 
@@ -32,17 +39,17 @@ Os dados permanecem nos campos enquanto a página está aberta, inclusive em cas
 
 ## Conteúdo pendente de confirmação
 
-Os valores do protótipo — “mais de 20 anos”, 200 projetos/recuperações, 3.000 m² e 154 laudos/vistorias — não são exibidos. `institutional.experience` está nulo e `institutional.metrics` vazio. A faixa conserva a composição de três colunas com áreas de atuação já informadas: projetos, obras e perícias. Endereço e Instagram também permanecem nulos.
+Os valores do protótipo — “mais de 20 anos”, 200 projetos/recuperações, 3.000 m² e 154 laudos/vistorias — não são exibidos. `institutional.experience` está nulo e `institutional.metrics` vazio. Endereço e Instagram também permanecem nulos. A cidade e a região foram confirmadas e estão em `presentation.serviceArea`. Não foram acrescentados registro profissional, depoimentos ou atribuições de execução não confirmadas.
 
 Para indicadores aprovados, preencha `institutional.metrics` com objetos `{ value, label }` e, se confirmado, `institutional.experience`. Para Instagram, use `{ url, label }`. Não preencha com dados presumidos.
 
 ## Publicação no site existente
 
-A configuração da API do GitHub Pages foi consultada: repositório `icaroamaralengenharia-source/icaroamaral`, modo legacy, origem `main:/`, domínio `www.icaroamaral.com.br`. A rota era nova na árvore remota examinada. A página deve entrar como `empresa/index.html` e seus recursos, na raiz publicada.
+A configuração da API do GitHub Pages foi consultada: repositório `icaroamaralengenharia-source/icaroamaral`, modo legacy, origem `main:/`, domínio `www.icaroamaral.com.br`. A entrega inclui o `index.html` público da raiz, a pasta `empresa/` com os recursos e a página preservada `sistemas.html`.
 
 O `npm run build` da raiz do site é específico do ObraReport e gera apenas `dist/relatorio-qualidade-obras`. Ele não publica as páginas estáticas da raiz. Não substitua o site pelo `dist/` desse build.
 
-Para uma atualização futura, obtenha a versão atual de `main`, copie somente a pasta `empresa/` atualizada, execute os comandos acima e revise o diff. Envie um commit normal para a branch publicada, preservando todas as demais pastas, `CNAME` e `.nojekyll`. Aguarde o build de Pages e confira `/empresa`, `/empresa/`, recarregamento e recursos. Se a configuração de hospedagem mudar, confirme novamente a origem de publicação antes de enviar.
+Para uma atualização futura, obtenha a versão atual de `main`, execute o build a partir desta pasta e revise o diff dos dois HTMLs gerados e dos recursos alterados. Preserve `sistemas.html`, os aplicativos, os arquivos do bloqueio, `CNAME` e `.nojekyll`. Envie um commit normal para a branch publicada e confira `/`, `/empresa`, `/empresa/`, seus recursos e o acesso separado `/sistemas.html`. Se a configuração de hospedagem mudar, confirme novamente a origem antes de enviar.
 
 Para migrar o domínio ou usar uma subpasta, altere `site.origin` e `site.basePath` em `config.mjs`, gere novamente o HTML e publique toda a pasta no caminho configurado. Os recursos da página usam caminhos relativos; canonical e compartilhamento são derivados da configuração. DNS e compra de domínio não fazem parte desta entrega.
 

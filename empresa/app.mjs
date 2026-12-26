@@ -1,4 +1,4 @@
-import { services, createRequestMessage, validateRequest, whatsappUrl } from './config.mjs';
+import { services, createRequestMessage, validateRequest, whatsappUrl } from './config.mjs?v=20261226-3';
 
 const serviceModal = document.getElementById('serviceModal');
 const contactModal = document.getElementById('contactModal');
@@ -51,7 +51,9 @@ for (const trigger of document.querySelectorAll('[data-service]')) {
   });
 }
 
-document.getElementById('generalContact').addEventListener('click', event => openContact('Dúvida Geral', event.currentTarget));
+for (const trigger of document.querySelectorAll('#generalContact, [data-open-contact]')) {
+  trigger.addEventListener('click', event => openContact('Dúvida Geral', event.currentTarget));
+}
 document.getElementById('requestService').addEventListener('click', () => openContact(activeService.title));
 
 for (const dialog of [serviceModal, contactModal]) {

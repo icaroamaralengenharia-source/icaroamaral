@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { site, contact, images, services, institutional, publicUrl, whatsappUrl, emailUrl } from './config.mjs';
+import { site, contact, images, services, presentation, paths, publicUrl, whatsappUrl, emailUrl } from './config.mjs';
 
 const root = new URL('./', import.meta.url);
 const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
@@ -13,17 +13,29 @@ const icon = (type) => {
   };
   return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[type]}</svg>`;
 };
-const image = (key, gallery = false) => {
+function renderPage(isHome) {
+const assetBase = isHome ? './' + site.route : './';
+const asset = relative => assetBase + relative.replace(/^\.\//, '');
+const currentPath = isHome ? paths.home : paths.company;
+const greeting = whatsappUrl('Olá! Gostaria de conversar sobre um serviço da MAR Engenharia & Arquitetura.');
+const image = (key, variant = 'card') => {
   const item = images[key];
-  return `<img src="${escape(item.src)}" srcset="${escape(item.srcset)}" sizes="${gallery ? '(max-width: 540px) calc(100vw - 72px), 430px' : '(min-width: 1600px) 462px, (min-width: 900px) calc((100vw - 216px) / 3), (min-width: 700px) 636px, calc(100vw - 48px)'}" width="${item.width}" height="${item.height}" alt="${escape(item.alt)}" decoding="async"${gallery ? ' loading="lazy"' : ''}>`;
+  const sourceSet = item.srcset.split(',').map(candidate => {
+    const [source, width] = candidate.trim().split(/\s+/);
+    return asset(source) + ' ' + width;
+  }).join(', ');
+  const sizes = variant === 'gallery' ? '(max-width: 540px) calc(100vw - 72px), 430px'
+    : variant === 'reference' ? '(min-width: 900px) 620px, calc(100vw - 48px)'
+    : '(min-width: 1600px) 462px, (min-width: 900px) calc((100vw - 216px) / 3), (min-width: 700px) 636px, calc(100vw - 48px)';
+  return `<img src="${escape(asset(item.src))}" srcset="${escape(sourceSet)}" sizes="${sizes}" width="${item.width}" height="${item.height}" alt="${escape(item.alt)}" decoding="async"${variant !== 'card' ? ' loading="lazy"' : ''}>`;
 };
 const cards = services.map(service => `<article class="service-card ${service.image}-card">
   <div class="card-media">${image(service.image)}</div>
-  <div class="card-content"><h2>${escape(service.title)}</h2><ul class="card-service-list">${service.related.map(item => `<li>${escape(item)}</li>`).join('')}</ul>
+  <div class="card-content"><h2>${escape(service.title)}</h2><p class="card-context">${escape(service.cardLabel)}</p><ul class="card-service-list">${service.related.map(item => `<li>${escape(item)}</li>`).join('')}</ul>
   <button type="button" class="service-trigger" data-service="${service.id}" aria-haspopup="dialog" aria-controls="serviceModal" aria-label="Detalhes de ${escape(service.title)}"><span class="card-details">Detalhes</span></button></div>
 </article>`).join('\n');
-const indicators = institutional.metrics.length ? institutional.metrics : institutional.areas;
-const galleryData = services.map(service => `<template id="gallery-${service.id}">${service.gallery.map(key => `<figure>${image(key, true)}<figcaption>${escape(images[key].caption)}</figcaption></figure>`).join('')}</template>`).join('\n');
+const galleryData = services.map(service => `<template id="gallery-${service.id}">${service.gallery.map(key => `<figure>${image(key, 'gallery')}<figcaption>${escape(images[key].caption)}</figcaption></figure>`).join('')}</template>`).join('\n');
+const referenceData = presentation.samples.map(sample => `<figure><div class="reference-image">${image(sample.image, 'reference')}</div><figcaption><strong>${escape(images[sample.image].caption)}</strong><span>${escape(sample.kind)}</span></figcaption></figure>`).join('');
 const markup = `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -39,29 +51,46 @@ const markup = `<!doctype html>
   <meta property="og:title" content="${escape(site.title)}">
   <meta property="og:description" content="${escape(site.description)}">
   <meta property="og:url" content="${escape(publicUrl)}">
-  <meta property="og:image" content="${escape(new URL(images.architecture.src, publicUrl).href)}">
+  <meta property="og:image" content="${escape(new URL(paths.company + images.architecture.src.replace(/^\.\//, ''), site.origin).href)}">
   <meta property="og:image:alt" content="${escape(images.architecture.alt)}">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="./fonts/inter-300.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="./fonts/montserrat-300.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="./fonts/fonts.css">
-  <link rel="stylesheet" href="./styles.css?v=20261226-2">
-  <script type="module" src="./app.mjs"></script>
+  <link rel="icon" href="${asset('./favicon.svg')}" type="image/svg+xml">
+  <link rel="preload" href="${asset('./fonts/inter-300.ttf')}" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="${asset('./fonts/montserrat-300.ttf')}" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="${asset('./fonts/fonts.css')}">
+  <link rel="stylesheet" href="${asset('./styles.css')}?v=20261226-2">
+  <link rel="stylesheet" href="${asset('./business-card.css')}?v=20261226-3">
+  <script type="module" src="${asset('./app.mjs')}?v=20261226-3"></script>
 </head>
 <body class="mar-page">
   <div class="mar-site-content">
   <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
-  <header class="mar-header"><h1>MAR</h1><p>Engenharia &amp; Arquitetura</p></header>
+  <header class="mar-header">
+    <a class="brand-home" href="${escape(paths.home)}" aria-label="MAR Engenharia e Arquitetura — início"><h1>MAR</h1><p class="brand-subtitle">Engenharia &amp; Arquitetura</p><p id="introTitle" class="brand-tagline">${escape(presentation.headline)}</p></a>
+    <nav class="main-nav" aria-label="Menu principal"><a href="${escape(currentPath)}#servicos">Serviços</a><a href="${escape(paths.company)}"${isHome ? '' : ' aria-current="page"'}>Empresa</a><a href="${escape(currentPath)}#contato">Contato</a></nav>
+    <a class="systems-link" href="${escape(paths.systems)}" aria-label="Sistemas — área restrita">Sistemas</a>
+  </header>
   <main id="conteudo" class="mar-main">
-    <section aria-label="Serviços principais"><div class="service-grid">${cards}</div></section>
-    <section class="mar-indicators" aria-label="Áreas de atuação">
-      <h2>${escape(institutional.experience || 'Engenharia & Arquitetura')}</h2>
-      <div class="indicator-grid">${indicators.map(item => `<div><strong>${escape(item.value)}</strong><span>${escape(item.label)}</span></div>`).join('')}</div>
+    <section class="mar-intro" aria-labelledby="introTitle">
+      <div><p class="service-area">${escape(presentation.serviceArea)}</p></div>
+      <div class="intro-actions"><a class="button-primary" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a><a class="text-link" href="${escape(currentPath)}#servicos">Ver serviços</a></div>
+    </section>
+    <section id="servicos" aria-label="Serviços principais"><div class="service-grid">${cards}</div></section>
+    <section id="sobre" class="about-section" aria-labelledby="aboutTitle">
+      <div class="about-mark" aria-hidden="true">IA</div>
+      <div class="about-copy"><span class="eyebrow">Engenharia &amp; Arquitetura</span><h2 id="aboutTitle">${escape(presentation.professionalName)}</h2><p>${escape(presentation.introduction)}</p><p>${escape(presentation.nextStep)}</p><p class="about-location">${escape(presentation.serviceArea)}</p></div>
+    </section>
+    <section id="referencias" class="reference-section" aria-labelledby="referenceTitle">
+      <header><span class="eyebrow">Arquitetura &amp; Construção</span><h2 id="referenceTitle">Imagens e referências</h2><p>Fotografia de edificação e visualização arquitetônica, identificadas nas legendas.</p></header>
+      <div class="reference-grid">${referenceData}</div>
+    </section>
+    <section id="contato" class="final-contact" aria-labelledby="finalContactTitle">
+      <h2 id="finalContactTitle">Conte o que você precisa</h2><p>Fale sobre seu projeto, sua obra ou uma avaliação técnica. Escolha o contato direto ou detalhe sua solicitação.</p>
+      <div class="contact-actions"><a class="button-primary" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a><button class="text-link contact-form-trigger" type="button" data-open-contact aria-haspopup="dialog" aria-controls="contactModal">Prefiro detalhar minha solicitação</button></div>
     </section>
   </main>
   <footer class="mar-footer">
-    <div class="footer-drawing"><img src="./assets/panorama-arquitetonico-1536.webp" srcset="./assets/panorama-arquitetonico-768.webp 768w, ./assets/panorama-arquitetonico-1536.webp 1536w" sizes="(min-width: 1520px) 1440px, (min-width: 600px) calc(100vw - 80px), 100vw" alt="" width="1536" height="512" loading="lazy" decoding="async" aria-hidden="true"></div>
+    <div class="footer-drawing"><img src="${asset('./assets/panorama-arquitetonico-1536.webp')}" srcset="${asset('./assets/panorama-arquitetonico-768.webp')} 768w, ${asset('./assets/panorama-arquitetonico-1536.webp')} 1536w" sizes="(min-width: 1520px) 1440px, (min-width: 600px) calc(100vw - 80px), 100vw" alt="" width="1536" height="512" loading="lazy" decoding="async" aria-hidden="true"></div>
     <p class="footer-brand">${escape(site.brand)}</p>
   </footer>
   </div>
@@ -97,9 +126,13 @@ const markup = `<!doctype html>
     </div>
   </dialog>
   ${galleryData}
-  <noscript><p class="noscript-note">Para abrir os detalhes e preencher o formulário, ative o JavaScript. Você também pode entrar em contato pelo <a href="${escape(whatsappUrl())}">WhatsApp ${escape(contact.phone)}</a> ou pelo <a href="${escape(emailUrl)}">e-mail ${escape(contact.email)}</a>.</p></noscript>
+  <noscript><p class="noscript-note">Para abrir os detalhes e preencher o formulário, ative o JavaScript. Você também pode entrar em contato pelo <a href="${escape(whatsappUrl())}">WhatsApp</a> ou pelo <a href="${escape(emailUrl)}">e-mail</a>.</p></noscript>
 </body>
 </html>
 `;
-await writeFile(new URL('./index.html', root), markup);
-console.log('Página estática gerada: ' + fileURLToPath(new URL('./index.html', root)));
+return markup;
+}
+await writeFile(new URL('./index.html', root), renderPage(false));
+await writeFile(new URL('../index.html', root), renderPage(true));
+console.log('Apresentação pública gerada: ' + fileURLToPath(new URL('../index.html', root)));
+console.log('Rota /empresa/ gerada: ' + fileURLToPath(new URL('./index.html', root)));

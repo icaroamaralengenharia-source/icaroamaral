@@ -5,7 +5,7 @@ export const site = {
   route: 'empresa/',
   brand: 'MAR Engenharia & Arquitetura',
   title: 'MAR Engenharia & Arquitetura | Ícaro Amaral',
-  description: 'Recuperação de estruturas, projetos arquitetônicos, obras e perícias de engenharia. Conheça as especialidades da MAR Engenharia & Arquitetura e solicite atendimento.',
+  description: 'Projetos, obras, recuperação de estruturas e perícias de engenharia em Vitória da Conquista, Jequié e região, na Bahia. Conheça a MAR e fale com Ícaro Amaral.',
 };
 export const contact = {
   phone: '(77) 98121-4968',
@@ -38,7 +38,7 @@ export const images = {
 };
 export const services = [
   {
-    id: 'estruturas', title: 'Recuperação de Estruturas', image: 'building',
+    id: 'estruturas', title: 'Recuperação de Estruturas', cardLabel: 'Estruturas e Obras', image: 'building',
     related: ['Projetos Estruturais', 'Execução de Obras', 'Gestão e Acompanhamento'],
     description: 'Soluções de engenharia para recuperação de estruturas e projetos estruturais, com execução de obras, gestão e acompanhamento das etapas contratadas.',
     activities: [
@@ -50,7 +50,7 @@ export const services = [
     gallery: ['building', 'architecture'],
   },
   {
-    id: 'arquitetura', title: 'Projetos Arquitetônicos de Alto Padrão', image: 'architecture',
+    id: 'arquitetura', title: 'Projetos Arquitetônicos de Alto Padrão', cardLabel: 'Arquitetura e Regularização', image: 'architecture',
     related: ['Projetos Complementares', 'Habite-se', 'Regularização de Imóveis', 'Reformas e Retrofit'],
     description: 'Projetos arquitetônicos de alto padrão e projetos complementares, com apoio técnico aos processos de habite-se e regularização de imóveis, reformas e retrofit.',
     activities: [
@@ -63,7 +63,7 @@ export const services = [
     gallery: ['architecture'],
   },
   {
-    id: 'pericias', title: 'Perícias Judiciais', image: 'judicial',
+    id: 'pericias', title: 'Perícias Judiciais', cardLabel: 'Perícias e Laudos', image: 'judicial',
     related: ['Laudos', 'Relatórios de Qualidade', 'Resolução de Conflitos'],
     description: 'Avaliações técnicas de engenharia para perícias judiciais, elaboração de laudos e relatórios de qualidade, com análises que apoiam a resolução de conflitos.',
     activities: [
@@ -88,7 +88,20 @@ export const institutional = {
     { value: 'Perícias', label: 'Análise e documentação técnica' },
   ],
 };
-export const publicUrl = new URL(site.basePath.replace(/\/?$/, '/') + site.route, site.origin).href;
+export const presentation = {
+  headline: 'Projetos, obras, recuperação de estruturas e perícias de engenharia.',
+  serviceArea: 'Vitória da Conquista, Jequié e região — Bahia',
+  professionalName: 'Ícaro Amaral',
+  introduction: 'Converse com Ícaro Amaral sobre seu projeto, sua obra ou a avaliação técnica de um imóvel.',
+  nextStep: 'Apresente sua necessidade para definir o serviço e os próximos passos.',
+  samples: [
+    { image: 'building', kind: 'Fotografia' },
+    { image: 'architecture', kind: 'Visualização arquitetônica' },
+  ],
+};
+const basePath = site.basePath.replace(/\/?$/, '/');
+export const paths = { home: basePath, company: basePath + site.route, systems: basePath + 'sistemas.html' };
+export const publicUrl = new URL(paths.home, site.origin).href;
 export const whatsappUrl = (text = '') => contact.whatsappBase + contact.whatsappNumber + (text ? '?text=' + encodeURIComponent(text) : '');
 export const emailUrl = 'mailto:' + contact.email;
 

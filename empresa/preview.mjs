@@ -6,22 +6,33 @@ import { site } from './config.mjs';
 
 // Prévia somente da rota MAR; não substitui o servidor do restante do site.
 const root = fileURLToPath(new URL('./', import.meta.url));
+const publicRoot = fileURLToPath(new URL('../', import.meta.url));
 const route = site.basePath.replace(/\/?$/, '/') + site.route;
 const port = Number(process.env.MAR_PORT || 5501);
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.ttf': 'font/ttf' };
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
+    const standalone = new Map([
+      ['/', 'index.html'], ['/index.html', 'index.html'], ['/sistemas.html', 'sistemas.html'],
+      ['/assets/site-access-gate.js', 'assets/site-access-gate.js'],
+      ['/assets/site-access-gate.css', 'assets/site-access-gate.css'],
+    ]);
+    if (standalone.has(url.pathname)) {
+      const file = path.join(publicRoot, standalone.get(url.pathname));
+      res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+      return res.end(await readFile(file));
+    }
     if (url.pathname === route.slice(0, -1)) {
       res.writeHead(308, { Location: route + url.search }); return res.end();
     }
     if (!url.pathname.startsWith(route)) { res.writeHead(404); return res.end('Rota não encontrada'); }
     const relative = decodeURIComponent(url.pathname.slice(route.length)) || 'index.html';
     const file = path.resolve(root, relative);
-    const publicFile = relative === 'index.html' || relative === 'app.mjs' || relative === 'config.mjs' || relative === 'styles.css' || relative === 'favicon.svg' || relative.startsWith('assets/') || relative.startsWith('fonts/');
+    const publicFile = relative === 'index.html' || relative === 'app.mjs' || relative === 'config.mjs' || relative === 'styles.css' || relative === 'business-card.css' || relative === 'favicon.svg' || relative.startsWith('assets/') || relative.startsWith('fonts/');
     if (!publicFile || !file.startsWith(root) || !(await stat(file)).isFile()) { res.writeHead(404); return res.end('Arquivo não encontrado'); }
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.end(await readFile(file));
   } catch { res.writeHead(404); res.end('Arquivo não encontrado'); }
 });
-server.listen(port, '127.0.0.1', () => console.log(`Prévia MAR: http://127.0.0.1:${port}${route}`));
+server.listen(port, '127.0.0.1', () => console.log(`Prévia MAR: http://127.0.0.1:${port}/ e http://127.0.0.1:${port}${route}`));
