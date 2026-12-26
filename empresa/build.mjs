@@ -57,7 +57,7 @@ const markup = `<!doctype html>
   <link rel="preload" href="${asset('./fonts/inter-300.ttf')}" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="${asset('./fonts/montserrat-300.ttf')}" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="${asset('./fonts/fonts.css')}">
-  <link rel="stylesheet" href="${asset('./styles.css')}?v=20261226-2">
+  <link rel="stylesheet" href="${asset('./styles.css')}?v=20261226-5">
   <link rel="stylesheet" href="${asset('./business-card.css')}?v=20261226-4">
   <script type="module" src="${asset('./app.mjs')}?v=20261226-4"></script>
 </head>

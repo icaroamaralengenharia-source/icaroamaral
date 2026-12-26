@@ -100,9 +100,9 @@ body.mar-page {
 }
 .mar-page .building-card .card-media img,
 .mar-page .service-card[data-service="building"] .card-media img { object-position: 50% 35%; }
-.mar-page .architecture-card .card-media { display: flex; align-items: center; background: linear-gradient(155deg, #eef2f4, #fafbfc); }
+.mar-page .architecture-card .card-media { display: block; }
 .mar-page .architecture-card .card-media img,
-.mar-page .service-card[data-service="architecture"] .card-media img { height: auto; max-height: 100%; object-fit: contain; border-radius: 18px; }
+.mar-page .service-card[data-service="architecture"] .card-media img { height: 100%; max-height: none; object-fit: cover; object-position: 50% 50%; }
 .mar-page .card-content { display: flex; flex: 1; flex-direction: column; width: 100%; padding: 16px 4px 0; }
 .mar-page .card-content h2 {
   margin: 0;
