@@ -19,16 +19,19 @@
 .mar-page .mar-header .brand-tagline { margin: 10px auto 0; max-width: 600px; font: 300 14px/1.55 "Inter", Arial, sans-serif; letter-spacing: normal; text-transform: none; color: #4c5a60; }
 .mar-page .card-context { margin: 5px 0 0; color: #58676d; font-size: 14px; line-height: 1.5; }
 .mar-page .mar-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: 8px 44px;
-  margin: 0 0 26px;
-  padding: 0 4px;
+  gap: 6px 14px;
+  margin: -4px 0 12px;
+  padding: 0;
+  text-align: center;
 }
-.mar-page .service-area { margin: 0; color: #58676d; font-size: 14px; line-height: 1.65; }
-.mar-page .intro-actions { grid-column: 2; grid-row: 1; display: flex; align-items: center; justify-content: center; }
-.mar-page .intro-actions .button-primary { padding: 11px 18px; font-size: 14px; line-height: 1.5; letter-spacing: .055em; }
+.mar-page .mar-intro > div { min-width: 0; }
+.mar-page .service-area { margin: 0; color: #58676d; font-size: 14px; line-height: 1.4; }
+.mar-page .intro-actions { display: flex; align-items: center; justify-content: center; }
+.mar-page .intro-actions .button-primary { min-height: 36px; padding: 7px 12px; font-size: 14px; line-height: 1.5; letter-spacing: .04em; }
 .mar-page .text-link { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 8px; font-size: 14px; line-height: 1.5; text-decoration: underline; }
 .mar-page .about-section {
   display: block;
@@ -67,12 +70,12 @@
   .mar-page .mar-header h1 { font-size: 28px; }
   .mar-page .mar-header .brand-subtitle { font-size: 12px; line-height: 1.5; letter-spacing: .25em; }
   .mar-page .mar-header .brand-tagline { max-width: 540px; }
-  .mar-page .mar-intro { gap: 8px 24px; }
+  .mar-page .mar-intro { gap: 6px 14px; }
 }
 @media (max-width: 899px) {
   .mar-page .mar-header { width: 100%; max-width: 700px; padding-right: 32px; padding-left: 32px; }
-  .mar-page .mar-intro { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 24px; padding: 0; }
-  .mar-page .intro-actions { grid-column: 1; grid-row: auto; flex-direction: row; align-items: center; flex-wrap: wrap; justify-content: flex-start; gap: 8px 16px; margin-top: 4px; }
+  .mar-page .mar-intro { gap: 6px 12px; margin-bottom: 10px; }
+  .mar-page .intro-actions .button-primary { min-height: 44px; padding: 8px 12px; }
   .mar-page .about-section { margin-top: 44px; padding: 24px; }
   .mar-page .reference-section { margin-top: 44px; }
   .mar-page .reference-grid { gap: 22px; }
@@ -83,8 +86,7 @@
   .mar-page .mar-header { padding-right: 24px; padding-left: 24px; }
   .mar-page .top-skyline { top: 0; right: 0; width: 100%; height: 174px; opacity: .18; }
   .mar-page .service-area { font-size: 14px; line-height: 1.5; }
-  .mar-page .intro-actions { gap: 8px 12px; }
-  .mar-page .intro-actions .button-primary { padding-right: 14px; padding-left: 14px; letter-spacing: .04em; }
+  .mar-page .intro-actions .button-primary { letter-spacing: .04em; }
   .mar-page .about-section { margin-top: 36px; padding: 22px; }
   .mar-page .about-copy h2 { font-size: 24px; }
   .mar-page .reference-section { margin-top: 36px; }
@@ -99,7 +101,7 @@
   .mar-page .mar-header { padding-top: 8px; }
   .mar-page .mar-header h1 { font-size: 25px; }
   .mar-page .top-skyline { height: 140px; opacity: .14; }
-  .mar-page .mar-intro { margin-bottom: 20px; }
+  .mar-page .mar-intro { margin-bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mar-page .mar-site-content { scroll-behavior: auto; }
