@@ -58,7 +58,7 @@ const markup = `<!doctype html>
   <link rel="preload" href="${asset('./fonts/montserrat-300.ttf')}" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="${asset('./fonts/fonts.css')}">
   <link rel="stylesheet" href="${asset('./styles.css')}?v=20261226-5">
-  <link rel="stylesheet" href="${asset('./business-card.css')}?v=20261226-6">
+  <link rel="stylesheet" href="${asset('./business-card.css')}?v=20261226-7">
   <script type="module" src="${asset('./app.mjs')}?v=20261226-4"></script>
 </head>
 <body class="mar-page">
@@ -70,7 +70,6 @@ const markup = `<!doctype html>
   </header>
   <main id="conteudo" class="mar-main">
     <section class="mar-intro" aria-labelledby="introTitle">
-      <div><p class="service-area">${escape(presentation.serviceArea)}</p></div>
       <div class="intro-actions"><a class="button-primary" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a></div>
     </section>
     <section id="servicos" aria-label="Serviços principais"><div class="service-grid">${cards}</div></section>

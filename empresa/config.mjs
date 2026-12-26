@@ -5,7 +5,7 @@ export const site = {
   route: 'empresa/',
   brand: 'MAR Engenharia & Arquitetura',
   title: 'MAR Engenharia & Arquitetura',
-  description: 'Escritório especializado em recuperação estrutural, fiscalização e gestão de obras e projetos de engenharia em Vitória da Conquista, Jequié e região — Bahia.',
+  description: 'Escritório especializado em recuperação estrutural, fiscalização e gestão de obras e projetos de engenharia. Atendimento em todo o Brasil.',
 };
 export const contact = {
   phone: '(77) 98121-4968',
@@ -91,7 +91,7 @@ export const institutional = {
 };
 export const presentation = {
   headline: 'Projetos, obras, recuperação de estruturas e perícias de engenharia.',
-  serviceArea: 'Vitória da Conquista, Jequié e região — Bahia',
+  serviceArea: 'Atendimento em todo o Brasil',
   officeName: 'MAR Engenharia & Arquitetura',
   officeTitle: 'O escritório',
   introduction: 'Escritório especializado em recuperação estrutural, fiscalização e gestão de obras.',

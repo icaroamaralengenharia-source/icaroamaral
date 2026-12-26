@@ -23,7 +23,7 @@ Abra http://127.0.0.1:5501/ ou http://127.0.0.1:5501/empresa/. Para outra porta,
 - `assets/` e `fonts/`: recursos locais. A visualização arquitetônica teve a assinatura removida a pedido do proprietário, mantendo as dimensões e a composição. O original assinado permanece nas referências fora dos recursos atuais. As variantes usam resolução/compressão adequadas; o enquadramento dos cards é feito por CSS.
 - `assets/panorama-arquitetonico-1536.webp` e variante de 768 px: nova ilustração arquitetônica decorativa do rodapé, criada com IA para a página. O PNG original também está preservado em `assets/`.
 
-As referências originais completas permanecem em `mar-empresa/referencias-originais/mar_codex`, fora da pasta pública do site. O build usa apenas os recursos locais atuais. A apresentação informa os serviços e a região confirmada: Vitória da Conquista, Jequié e região — Bahia. O bloco institucional descreve o escritório, especializado em recuperação estrutural, fiscalização e gestão de obras e projetos estruturais, arquitetônicos, elétricos, hidrossanitários e de combate a incêndio. Mantém os títulos originais, fotos grandes e arredondadas e o panorama do rodapé, com uma cópia decorativa no topo. O menu, “Ver serviços”, o botão “Sistemas” e o cabeçalho da galeria foram removidos conforme os prints solicitados.
+As referências originais completas permanecem em `mar-empresa/referencias-originais/mar_codex`, fora da pasta pública do site. O build usa apenas os recursos locais atuais. O botão do WhatsApp fica centralizado abaixo da apresentação, sem texto de região ao lado. O bloco institucional informa o atendimento em todo o Brasil e descreve o escritório, especializado em recuperação estrutural, fiscalização e gestão de obras e projetos estruturais, arquitetônicos, elétricos, hidrossanitários e de combate a incêndio. Mantém os títulos originais, fotos grandes e arredondadas e o panorama do rodapé, com uma cópia decorativa no topo. O menu, “Ver serviços”, o botão “Sistemas” e o cabeçalho da galeria foram removidos conforme os prints solicitados.
 
 ## Sistemas e acesso separado
 
@@ -39,7 +39,7 @@ Os dados permanecem nos campos enquanto a página está aberta, inclusive em cas
 
 ## Conteúdo pendente de confirmação
 
-Os valores do protótipo — “mais de 20 anos”, 200 projetos/recuperações, 3.000 m² e 154 laudos/vistorias — não são exibidos. `institutional.experience` está nulo e `institutional.metrics` vazio. Endereço e Instagram também permanecem nulos. A cidade e a região foram confirmadas e estão em `presentation.serviceArea`. Não foram acrescentados registro profissional, depoimentos ou atribuições de execução não confirmadas.
+Os valores do protótipo — “mais de 20 anos”, 200 projetos/recuperações, 3.000 m² e 154 laudos/vistorias — não são exibidos. `institutional.experience` está nulo e `institutional.metrics` vazio. Endereço e Instagram também permanecem nulos. O atendimento nacional foi confirmado e está em `presentation.serviceArea`. Não foram acrescentados registro profissional, depoimentos ou atribuições de execução não confirmadas.
 
 Para indicadores aprovados, preencha `institutional.metrics` com objetos `{ value, label }` e, se confirmado, `institutional.experience`. Para Instagram, use `{ url, label }`. Não preencha com dados presumidos.
 

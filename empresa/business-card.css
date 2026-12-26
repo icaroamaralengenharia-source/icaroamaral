@@ -17,7 +17,10 @@
 .mar-page .mar-header h1 { font-size: 36px; }
 .mar-page .mar-header .brand-subtitle { margin-top: 8px; font-size: 14px; line-height: 1.8; letter-spacing: .35em; }
 .mar-page .mar-header .brand-tagline { margin: 10px auto 0; max-width: 600px; font: 300 14px/1.55 "Inter", Arial, sans-serif; letter-spacing: normal; text-transform: none; color: #4c5a60; }
-.mar-page .card-context { margin: 5px 0 0; color: #58676d; font-size: 14px; line-height: 1.5; }
+.mar-page .card-context { margin: 8px 0 0; color: #58676d; font-size: 14px; line-height: 1.5; }
+.mar-page .card-service-list { gap: 4px; margin-top: 12px; line-height: 1.5; }
+.mar-page .service-trigger { margin-top: 16px; }
+.mar-page .card-details { margin-top: 0; padding-top: 0; }
 .mar-page .mar-intro {
   display: flex;
   flex-wrap: wrap;
@@ -29,7 +32,6 @@
   text-align: center;
 }
 .mar-page .mar-intro > div { min-width: 0; }
-.mar-page .service-area { margin: 0; color: #58676d; font-size: 14px; line-height: 1.4; }
 .mar-page .intro-actions { display: flex; align-items: center; justify-content: center; }
 .mar-page .intro-actions .button-primary { min-height: 36px; padding: 7px 12px; font-size: 14px; line-height: 1.5; letter-spacing: .04em; }
 .mar-page .text-link { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 4px 8px; font-size: 14px; line-height: 1.5; text-decoration: underline; }
@@ -85,7 +87,6 @@
 @media (max-width: 599px) {
   .mar-page .mar-header { padding-right: 24px; padding-left: 24px; }
   .mar-page .top-skyline { top: 0; right: 0; width: 100%; height: 174px; opacity: .18; }
-  .mar-page .service-area { font-size: 14px; line-height: 1.5; }
   .mar-page .intro-actions .button-primary { letter-spacing: .04em; }
   .mar-page .about-section { margin-top: 36px; padding: 22px; }
   .mar-page .about-copy h2 { font-size: 24px; }
