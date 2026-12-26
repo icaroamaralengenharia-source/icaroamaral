@@ -1,7 +1,8 @@
-import { writeFile } from 'node:fs/promises';
+import { writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { site, contact, images, services, presentation, paths, publicUrl, whatsappUrl, emailUrl } from './config.mjs';
 import { renderEmailContact } from './email-markup.mjs';
+import { companyMeta, companyIntro, companySections, seoPages } from './seo-render.mjs';
 
 const root = new URL('./', import.meta.url);
 const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
@@ -15,8 +16,9 @@ const icon = (type) => {
   };
   return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[type]}</svg>`;
 };
-function renderPage(isHome) {
-const assetBase = isHome ? './' + site.route : './';
+function renderPage(isHome, page = null) {
+const assetBase = page?.assetBase || (isHome ? './' + site.route : './');
+const meta = page || (isHome ? { title: site.title, description: site.description, url: publicUrl } : companyMeta);
 const asset = relative => assetBase + relative.replace(/^\.\//, '');
 const greeting = whatsappUrl('Olá! Gostaria de conversar sobre um serviço da ' + site.brand + '.');
 const image = (key, variant = 'card') => {
@@ -33,7 +35,7 @@ const image = (key, variant = 'card') => {
 const cards = services.map(service => `<article class="service-card ${service.image}-card">
   <div class="card-media">${image(service.image)}</div>
   <div class="card-content"><h2>${escape(service.title)}</h2><p class="card-context">${escape(service.cardLabel)}</p><ul class="card-service-list">${service.related.map(item => `<li>${escape(item)}</li>`).join('')}</ul>
-  <button type="button" class="service-trigger" data-service="${service.id}" aria-haspopup="dialog" aria-controls="serviceModal" aria-label="Detalhes de ${escape(service.title)}"><span class="card-details">Detalhes</span></button></div>
+  ${isHome ? `<button type="button" class="service-trigger" data-service="${service.id}" aria-haspopup="dialog" aria-controls="serviceModal" aria-label="Detalhes de ${escape(service.title)}"><span class="card-details">Detalhes</span></button>` : `<a class="service-trigger" href="${escape(paths.company + ({ estruturas: 'recuperacao-de-estruturas', arquitetura: 'projetos-arquitetonicos', pericias: 'laudos-tecnicos-e-pericias' })[service.id] + '/')}" aria-label="Detalhes de ${escape(service.title)}"><span class="card-details">Detalhes</span></a>`}</div>
 </article>`).join('\n');
 const galleryData = services.map(service => `<template id="gallery-${service.id}">${service.gallery.map(key => `<figure>${image(key, 'gallery')}<figcaption>${escape(images[key].caption)}</figcaption></figure>`).join('')}</template>`).join('\n');
 const referenceData = presentation.samples.map(sample => `<figure><div class="reference-image">${image(sample.image, 'reference')}</div><figcaption><strong>${escape(images[sample.image].caption)}</strong><span>${escape(sample.kind)}</span></figcaption></figure>`).join('');
@@ -43,15 +45,15 @@ const markup = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <title>${escape(site.title)}</title>
-  <meta name="description" content="${escape(site.description)}">
-  <link rel="canonical" href="${escape(publicUrl)}">
-  <meta property="og:type" content="website">
+  <title>${escape(meta.title)}</title>
+  <meta name="description" content="${escape(meta.description)}">
+  <link rel="canonical" href="${escape(meta.url)}">
+  <meta property="og:type" content="${page?.article ? 'article' : 'website'}">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="${escape(site.brand)}">
-  <meta property="og:title" content="${escape(site.title)}">
-  <meta property="og:description" content="${escape(site.description)}">
-  <meta property="og:url" content="${escape(publicUrl)}">
+  <meta property="og:title" content="${escape(meta.title)}">
+  <meta property="og:description" content="${escape(meta.description)}">
+  <meta property="og:url" content="${escape(meta.url)}">
   <meta property="og:image" content="${escape(new URL(paths.company + images.architecture.src.replace(/^\.\//, ''), site.origin).href)}">
   <meta property="og:image:alt" content="${escape(images.architecture.alt)}">
   <meta name="twitter:card" content="summary_large_image">
@@ -61,34 +63,40 @@ const markup = `<!doctype html>
   <link rel="stylesheet" href="${asset('./fonts/fonts.css')}">
   <link rel="stylesheet" href="${asset('./styles.css')}?v=20261226-5">
   <link rel="stylesheet" href="${asset('./business-card.css')}?v=20261226-8">
-  <link rel="stylesheet" href="${asset('./elo-widget.css')}?v=20261226-10">
+  <link rel="stylesheet" href="${asset('./elo-widget.css')}?v=20261226-11">
   <link rel="stylesheet" href="${asset('./email-contact.css')}?v=20261226-10">
+  ${!isHome ? `<link rel="stylesheet" href="${asset('./seo.css')}?v=20261226-11">` : ''}
   <script type="module" src="${asset('./app.mjs')}?v=20261226-10"></script>
-  <script type="module" src="${asset('./elo-widget.mjs')}?v=20261226-10"></script>
+  <script type="module" src="${asset('./elo-widget.mjs')}?v=20261226-11"></script>
   <script type="module" src="${asset('./email-contact.mjs')}?v=20261226-10"></script>
+  ${meta.jsonld ? `<script type="application/ld+json">${JSON.stringify(meta.jsonld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
-<body class="mar-page">
+<body class="mar-page${page ? ' seo-subpage' : isHome ? '' : ' company-page'}">
   <div class="mar-site-content">
   <div class="top-skyline" aria-hidden="true"><img src="${asset('./assets/panorama-arquitetonico-1536.webp')}" srcset="${asset('./assets/panorama-arquitetonico-768.webp')} 768w, ${asset('./assets/panorama-arquitetonico-1536.webp')} 1536w" sizes="(min-width: 1286px) 900px, (min-width: 600px) 70vw, 100vw" width="1536" height="512" alt="" decoding="async"></div>
   <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
   <header class="mar-header">
-    <a class="brand-home" href="${escape(paths.home)}" aria-label="${escape(site.brand)} — início"><h1>${escape(site.shortName)}</h1><p class="brand-subtitle">Engenharia &amp; Arquitetura</p><p id="introTitle" class="brand-tagline">${escape(presentation.headline)}</p></a>
+    <a class="brand-home" href="${escape(page ? paths.company : paths.home)}" aria-label="${escape(site.brand)} — início">${page ? `<p class="brand-mark">${escape(site.shortName)}</p>` : `<h1>${escape(site.shortName)}</h1>`}<p class="brand-subtitle">Engenharia &amp; Arquitetura</p>${page ? '' : `<p id="introTitle" class="brand-tagline">${escape(presentation.headline)}</p>`}</a>
   </header>
   <main id="conteudo" class="mar-main">
+    ${page ? page.body : `
     <section class="mar-intro" aria-labelledby="introTitle">
       <div class="intro-actions"><a class="button-primary" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a></div>
     </section>
     <section id="servicos" aria-label="Serviços principais"><div class="service-grid">${cards}</div></section>
+    ${!isHome ? companyIntro : ''}
     <section id="sobre" class="about-section" aria-labelledby="aboutTitle">
-      <div class="about-copy"><span class="eyebrow">${escape(presentation.officeName)}</span><h2 id="aboutTitle">${escape(presentation.officeTitle)}</h2><p>${escape(presentation.introduction)}</p><p>${escape(presentation.nextStep)}</p><p class="about-location">${escape(presentation.serviceArea)}</p></div>
+      <div class="about-copy"><span class="eyebrow">${escape(presentation.officeName)}</span><h2 id="aboutTitle">${escape(presentation.officeTitle)}</h2><p>${escape(presentation.introduction)}</p><p>${escape(presentation.nextStep)}</p><p class="about-location">${escape(presentation.serviceArea)}</p>${isHome ? `<a class="text-link" href="${escape(paths.company)}">Serviços e guias do escritório</a>` : ''}</div>
     </section>
     <section id="referencias" class="reference-section" aria-label="Imagens de arquitetura e construção">
       <div class="reference-grid">${referenceData}</div>
     </section>
+    ${!isHome ? companySections : ''}
     <section id="contato" class="final-contact" aria-labelledby="finalContactTitle">
       <h2 id="finalContactTitle">Conte o que você precisa</h2><p>Fale sobre seu projeto, sua obra ou uma avaliação técnica. Escolha o contato direto ou detalhe sua solicitação.</p>
       <div class="contact-actions"><a class="button-primary" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a><button class="text-link contact-form-trigger" type="button" data-open-contact aria-haspopup="dialog" aria-controls="contactModal">Prefiro detalhar minha solicitação</button></div>
     </section>
+    `}
   </main>
   <footer class="mar-footer">
     <div class="footer-drawing"><img src="${asset('./assets/panorama-arquitetonico-1536.webp')}" srcset="${asset('./assets/panorama-arquitetonico-768.webp')} 768w, ${asset('./assets/panorama-arquitetonico-1536.webp')} 1536w" sizes="(min-width: 1520px) 1440px, (min-width: 600px) calc(100vw - 80px), 100vw" alt="" width="1536" height="512" loading="lazy" decoding="async" aria-hidden="true"></div>
@@ -106,7 +114,7 @@ const markup = `<!doctype html>
     </button>
     <section id="eloPanel" class="elo-panel" role="dialog" aria-labelledby="eloTitle" aria-describedby="eloSubtitle" hidden>
       <header class="elo-header"><span class="elo-avatar">${icon('elo')}</span><div><h2 id="eloTitle" tabindex="-1">ELO</h2><p id="eloSubtitle">Assistente virtual da ${escape(site.shortName)}</p></div><button type="button" id="eloClose" class="elo-close" aria-label="Fechar conversa com ELO">${icon('close')}</button></header>
-      <div id="eloMessages" class="elo-messages" role="log" aria-label="Conversa com ELO" aria-live="polite" aria-relevant="additions" tabindex="0"><div id="eloOptions" class="elo-options" role="group" aria-label="Assuntos sobre a ${escape(site.shortName)}"></div></div>
+      <div id="eloMessages" class="elo-messages" role="log" aria-label="Conversa com ELO" aria-live="polite" aria-relevant="additions" tabindex="0"></div>
       <form id="eloForm" class="elo-form"><label for="eloInput" class="elo-sr-only">Sua mensagem para o ELO</label><input id="eloInput" name="message" type="text" maxlength="600" autocomplete="off" placeholder="Escreva sua dúvida…"><button type="submit" aria-label="Enviar mensagem para ELO"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9L2 9Z"/><path d="m22 2-11 11"/></svg></button></form>
       <footer class="elo-footer"><a id="eloWhatsApp" class="elo-office-link" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">${icon('whatsapp')}<span>Falar com o escritório</span></a><p>Você revisa e envia a mensagem no WhatsApp.</p></footer>
     </section>
@@ -143,9 +151,14 @@ const markup = `<!doctype html>
 </body>
 </html>
 `;
-return markup;
+return markup.replace(/[ \t]+$/gm, '');
 }
 await writeFile(new URL('./index.html', root), renderPage(false));
 await writeFile(new URL('../index.html', root), renderPage(true));
+for (const page of seoPages) {
+  const destination = new URL(page.path, root);
+  await mkdir(new URL('./', destination), { recursive: true });
+  await writeFile(destination, renderPage(false, page));
+}
 console.log('Apresentação pública gerada: ' + fileURLToPath(new URL('../index.html', root)));
 console.log('Rota /empresa/ gerada: ' + fileURLToPath(new URL('./index.html', root)));

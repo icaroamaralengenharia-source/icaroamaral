@@ -1,6 +1,6 @@
 # A91 - Engenharia & Arquitetura — cartão de visitas público
 
-A implementação gera a apresentação pública na página inicial e mantém `/empresa/` como acesso alternativo ao mesmo conteúdo. URL canônica: https://www.icaroamaral.com.br/. O acesso sem barra a `/empresa` redireciona para `/empresa/`, conforme o comportamento de diretórios do GitHub Pages.
+A implementação mantém a apresentação pública na página inicial e usa `/empresa/` como página institucional com diretório de serviços e artigos. Cada página tem URL canônica própria. O acesso sem barra às pastas redireciona para a versão com barra, conforme o comportamento de diretórios do GitHub Pages.
 
 ## Executar e editar
 
@@ -43,7 +43,15 @@ O atalho de e-mail abre as opções de escrever pelo Gmail, Outlook.com ou aplic
 
 O botão no canto abre um atendimento inicial apenas após o clique. O painel apresenta os serviços e responde a dúvidas frequentes com informações de `config.mjs`; o visitante também pode escrever sua necessidade. Este fluxo local não usa IA generativa, o backend do ELO dos sistemas nem informações de obras ou contas. Novos assuntos e respostas podem ser editados em `elo-widget.mjs`.
 
-A conversa permanece somente na memória da página: fechar e reabrir mantém o relato; recarregar limpa a conversa. O botão “Falar com o escritório” abre o WhatsApp com os interesses selecionados e até as três mensagens livres mais recentes para o visitante revisar e enviar. Os cliques nos assuntos não retiram os relatos do resumo. A identidade do ELO usa um símbolo geométrico em grafite, incluído no HTML. Escape e o botão de fechar devolvem o foco ao ícone; abrir um dos diálogos de atendimento fecha o painel sem roubar o foco.
+A conversa permanece somente na memória da página: fechar e reabrir mantém o relato; recarregar limpa a conversa. O painel usa texto livre, sem os botões de assuntos. “Falar com o escritório” abre o WhatsApp com os interesses reconhecidos e até as três mensagens livres mais recentes para o visitante revisar e enviar. A identidade do ELO usa um símbolo geométrico em grafite, incluído no HTML. Escape e o botão de fechar devolvem o foco ao ícone; abrir um dos diálogos de atendimento fecha o painel sem roubar o foco.
+
+## Serviços, artigos e SEO
+
+`seo-content.mjs` reúne os quatro serviços e os três artigos com fontes oficiais. `seo-render.mjs` gera os escopos, FAQs visíveis, navegação, metadados e JSON-LD de Organization, Service, Article e BreadcrumbList. O registro CREA-BA 300016964BA é vinculado somente ao responsável técnico, pessoa física, sem nome pessoal publicado. Não foi cadastrado endereço físico nem criado um registro profissional para a empresa.
+
+O build gera oito subpáginas como diretórios com `index.html`. `seo.css` mantém a tipografia, os cantos arredondados e a composição da apresentação. O diretório de serviços e guias aparece somente em `/empresa/`; os cards dessa página têm links reais, enquanto os da raiz mantêm os diálogos. O sitemap da raiz conserva as entradas anteriores e acrescenta as nove URLs da empresa e seus conteúdos. O robots existente já permite o rastreamento e permanece preservado.
+
+O FAQ é conteúdo público útil para contratação; não foi aplicado FAQPage como promessa de destaque no Google, cujo recurso de resultados enriquecidos de FAQ foi descontinuado em maio de 2026. O conteúdo informa atendimento em Vitória da Conquista, Jequié e região e mantém o atendimento nacional confirmado.
 
 ## Conteúdo pendente de confirmação
 

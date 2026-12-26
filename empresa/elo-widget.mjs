@@ -6,7 +6,6 @@ const panel = document.getElementById('eloPanel');
 const title = document.getElementById('eloTitle');
 const closeButton = document.getElementById('eloClose');
 const log = document.getElementById('eloMessages');
-const options = document.getElementById('eloOptions');
 const form = document.getElementById('eloForm');
 const input = document.getElementById('eloInput');
 const officeLink = document.getElementById('eloWhatsApp');
@@ -43,22 +42,17 @@ function appendMessage(speaker, text) {
   const copy = document.createElement('p');
   copy.textContent = text;
   message.append(name, copy);
-  log.insertBefore(message, options);
+  log.append(message);
   while (log.querySelectorAll('.elo-message').length > 40) log.querySelector('.elo-message').remove();
   requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
 }
 
-function answerFor(text, topicId) {
+function answerFor(text) {
   const normalized = normalize(text);
-  const chosen = topics.find(topic => topic.id === topicId);
-  if (chosen) {
-    selectedTopics.add(chosen.label);
-    return chosen.answer + '\n\n' + nextStep;
-  }
-  if (topicId === 'atendimento' || /atendem|atende[mr]?\b|regiao|todo o brasil|onde fica|onde voces|localiza|area de atendimento/.test(normalized)) {
+  if (/atendem|atende[mr]?\b|regiao|todo o brasil|onde fica|onde voces|localiza|area de atendimento/.test(normalized)) {
     return presentation.serviceArea + '. Informe a cidade e o serviço de que precisa para o escritório avaliar sua solicitação.';
   }
-  if (topicId === 'proposta' || /valor|preco|orcamento|custo|quanto|cobram/.test(normalized)) {
+  if (/valor|preco|orcamento|custo|quanto|cobram/.test(normalized)) {
     selectedTopics.add('Proposta de serviços');
     return 'Para preparar uma proposta, o escritório precisa conhecer o serviço, o local e o escopo. ' + nextStep;
   }
@@ -78,21 +72,19 @@ function answerFor(text, topicId) {
     return matched.slice(0, 2).map(topic => topic.answer).join('\n\n') + '\n\n' + nextStep;
   }
   if (/^(oi|ola|bom dia|boa tarde|boa noite|tudo bem)[!?.\s]*$/.test(normalized)) {
-    return 'Olá! Posso ajudar com os serviços da ' + site.shortName + '. Escolha um assunto abaixo ou conte o que você precisa.';
+    return 'Olá! Posso ajudar com os serviços da ' + site.shortName + '. Conte o que você precisa e em qual cidade será o atendimento.';
   }
   if (/obrigad|valeu|agradec/.test(normalized)) return 'Por nada! Se quiser continuar com o escritório, o botão do WhatsApp está logo abaixo.';
   return 'Seu relato foi incluído no resumo para o escritório. Você pode acrescentar o serviço, a cidade e outros detalhes nesta conversa. Para avaliar a solicitação e esclarecer dúvidas específicas, a equipe da ' + site.shortName + ' continua o atendimento pelo botão “Falar com o escritório”.';
 }
 
-function sendMessage(text, topicId) {
+function sendMessage(text) {
   const message = text.trim().slice(0, 600).toWellFormed();
   if (!message) return;
-  if (!topicId) {
-    visitorMessages.push(message);
-    if (visitorMessages.length > 8) visitorMessages.shift();
-  }
+  visitorMessages.push(message);
+  if (visitorMessages.length > 8) visitorMessages.shift();
   appendMessage('visitor', message);
-  appendMessage('elo', answerFor(message, topicId));
+  appendMessage('elo', answerFor(message));
   updateOfficeLink();
 }
 
@@ -130,14 +122,6 @@ form.addEventListener('submit', event => {
   input.focus({ preventScroll: true });
 });
 
-for (const topic of [...topics, { id: 'atendimento', label: 'Área de atendimento' }, { id: 'proposta', label: 'Pedir proposta' }]) {
-  const button = document.createElement('button');
-  button.className = 'elo-option';
-  button.type = 'button';
-  button.textContent = topic.label;
-  button.addEventListener('click', () => sendMessage(topic.label, topic.id));
-  options.append(button);
-}
 appendMessage('elo', 'Olá! Sou o ELO, assistente virtual da ' + site.shortName + '. Posso apresentar nossos serviços e ajudar a encaminhar sua solicitação ao escritório. Como posso ajudar?');
 updateOfficeLink();
 widget.hidden = false;
