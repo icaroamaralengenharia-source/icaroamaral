@@ -1,12 +1,14 @@
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { site, contact, images, services, presentation, paths, publicUrl, whatsappUrl, emailUrl } from './config.mjs';
+import { renderEmailContact } from './email-markup.mjs';
 
 const root = new URL('./', import.meta.url);
 const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 const icon = (type) => {
   const paths = {
     close: '<path d="m6 6 12 12M6 18 18 6"/>',
+    elo: '<path d="M6 7a6 6 0 0 1 12 0M4 7h16M7 3v4M17 3v4M5 8v8a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4V8M3 11v5M21 11v5M9 11v2M15 11v2M9 16c2 2 4 2 6 0"/>',
     message: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
     whatsapp: '<path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.3A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8.1 7.1c-.7.5-.8 1.5-.3 2.7 1.1 2.7 3 4.5 5.6 5.3 1.2.4 2.1 0 2.4-.8l.2-.8-2.5-1.2-.8 1c-1.5-.6-2.7-1.8-3.3-3.2l.9-.9-1.2-2.4Z"/>',
@@ -59,7 +61,11 @@ const markup = `<!doctype html>
   <link rel="stylesheet" href="${asset('./fonts/fonts.css')}">
   <link rel="stylesheet" href="${asset('./styles.css')}?v=20261226-5">
   <link rel="stylesheet" href="${asset('./business-card.css')}?v=20261226-8">
+  <link rel="stylesheet" href="${asset('./elo-widget.css')}?v=20261226-9">
+  <link rel="stylesheet" href="${asset('./email-contact.css')}?v=20261226-9">
   <script type="module" src="${asset('./app.mjs')}?v=20261226-4"></script>
+  <script type="module" src="${asset('./elo-widget.mjs')}?v=20261226-9"></script>
+  <script type="module" src="${asset('./email-contact.mjs')}?v=20261226-9"></script>
 </head>
 <body class="mar-page">
   <div class="mar-site-content">
@@ -91,9 +97,21 @@ const markup = `<!doctype html>
   </div>
   <aside class="contact-shortcuts" aria-label="Atalhos de contato">
     <button type="button" class="shortcut" id="generalContact" aria-label="Ajuda e contato" aria-haspopup="dialog" aria-controls="contactModal">${icon('message')}<span class="tooltip">Ajuda / Contato</span></button>
-    <a class="shortcut" href="${escape(emailUrl)}" aria-label="Enviar e-mail para ${escape(contact.email)}">${icon('mail')}<span class="tooltip">E-mail</span></a>
+    <a class="shortcut" id="emailContact" href="${escape(emailUrl)}" aria-label="Opções de e-mail para ${escape(contact.email)}" aria-haspopup="dialog" aria-controls="emailModal">${icon('mail')}<span class="tooltip">E-mail</span></a>
     <a class="shortcut" href="${escape(whatsappUrl())}" target="_blank" rel="noopener noreferrer" aria-label="Abrir WhatsApp da MAR">${icon('whatsapp')}<span class="tooltip">WhatsApp</span></a>
   </aside>
+  <div id="eloWidget" class="elo-widget" hidden>
+    <button type="button" id="eloLauncher" class="elo-launcher" aria-label="Conversar com ELO, assistente virtual da MAR" aria-haspopup="dialog" aria-controls="eloPanel" aria-expanded="false">
+      <span class="elo-avatar">${icon('elo')}</span><span class="elo-launcher-label">ELO</span><span class="elo-launcher-hint">Como posso ajudar?</span>
+    </button>
+    <section id="eloPanel" class="elo-panel" role="dialog" aria-labelledby="eloTitle" aria-describedby="eloSubtitle" hidden>
+      <header class="elo-header"><span class="elo-avatar"><img data-elo-src="${asset('./assets/elo-mascot.webp')}" alt="" width="1254" height="1254" decoding="async"></span><div><h2 id="eloTitle" tabindex="-1">ELO</h2><p id="eloSubtitle">Assistente virtual da MAR</p></div><button type="button" id="eloClose" class="elo-close" aria-label="Fechar conversa com ELO">${icon('close')}</button></header>
+      <div id="eloMessages" class="elo-messages" role="log" aria-label="Conversa com ELO" aria-live="polite" aria-relevant="additions" tabindex="0"><div id="eloOptions" class="elo-options" role="group" aria-label="Assuntos sobre a MAR"></div></div>
+      <form id="eloForm" class="elo-form"><label for="eloInput" class="elo-sr-only">Sua mensagem para o ELO</label><input id="eloInput" name="message" type="text" maxlength="600" autocomplete="off" placeholder="Escreva sua dúvida…"><button type="submit" aria-label="Enviar mensagem para ELO"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9L2 9Z"/><path d="m22 2-11 11"/></svg></button></form>
+      <footer class="elo-footer"><a id="eloWhatsApp" class="elo-office-link" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">${icon('whatsapp')}<span>Falar com o escritório</span></a><p>Você revisa e envia a mensagem no WhatsApp.</p></footer>
+    </section>
+  </div>
+  ${renderEmailContact(contact.email, escape, icon)}
   <dialog id="serviceModal" class="mar-dialog service-dialog" aria-labelledby="serviceTitle">
     <div class="dialog-shell">
       <header class="dialog-header"><span class="eyebrow">Especialidade</span><h2 id="serviceTitle" tabindex="-1"></h2><button type="button" class="dialog-close" aria-label="Fechar detalhes">${icon('close')}</button></header>

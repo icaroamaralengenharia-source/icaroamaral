@@ -35,7 +35,15 @@ A apresentação pública não carrega os estilos ou o script do bloqueio. O bot
 
 WhatsApp: (77) 98121-4968 / https://wa.me/5577981214968. E-mail: icaroamaralengenharia@gmail.com. O formulário não envia e-mail nem exige servidor, SMTP ou credenciais. Ele valida os campos e abre o WhatsApp com nome, contato, assunto e mensagem. O visitante revisa e toca em enviar. Um link alternativo fica disponível se a nova janela não abrir.
 
-Os dados permanecem nos campos enquanto a página está aberta, inclusive em caso de validação ou falha na abertura. Não há armazenamento local, analytics ou envio a serviços intermediários. Editar um campo invalida o link da solicitação anterior. Telefone e e-mail ficam nos atalhos e no diálogo de contato; não aparecem no rodapé. O e-mail permanece selecionável no diálogo e utiliza `mailto:`.
+Os dados permanecem nos campos enquanto a página está aberta, inclusive em caso de validação ou falha na abertura. Não há armazenamento local, analytics ou envio a serviços intermediários. Editar um campo invalida o link da solicitação anterior. Telefone e e-mail ficam nos atalhos e no diálogo de contato; não aparecem no rodapé.
+
+O atalho de e-mail abre as opções de escrever pelo Gmail, Outlook.com ou aplicativo configurado, além de copiar o endereço. Os links apenas abrem a composição; o visitante conclui o envio na própria conta. A cópia só é confirmada depois que a área de transferência aceita a operação; quando indisponível, o endereço é selecionado para cópia manual. `email-markup.mjs` gera o diálogo; `email-contact.mjs` e `.css` controlam a interação e a apresentação.
+
+## ELO — assistente virtual da MAR
+
+O botão no canto abre um atendimento inicial apenas após o clique. O painel apresenta os serviços e responde a dúvidas frequentes com informações de `config.mjs`; o visitante também pode escrever sua necessidade. Este fluxo local não usa IA generativa, o backend do ELO dos sistemas nem informações de obras ou contas. Novos assuntos e respostas podem ser editados em `elo-widget.mjs`.
+
+A conversa permanece somente na memória da página: fechar e reabrir mantém o relato; recarregar limpa a conversa. O botão “Falar com o escritório” abre o WhatsApp com os interesses selecionados e até as três mensagens livres mais recentes para o visitante revisar e enviar. Os cliques nos assuntos não retiram os relatos do resumo. O mascote é carregado apenas quando o painel abre. Escape e o botão de fechar devolvem o foco ao ícone; abrir um dos diálogos de atendimento fecha o painel sem roubar o foco.
 
 ## Conteúdo pendente de confirmação
 

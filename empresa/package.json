@@ -6,6 +6,6 @@
   "scripts": {
     "build": "node build.mjs",
     "preview": "node preview.mjs",
-    "check": "node --check app.mjs && node --check config.mjs && node --check build.mjs"
+    "check": "node --check app.mjs && node --check elo-widget.mjs && node --check email-contact.mjs && node --check email-markup.mjs && node --check config.mjs && node --check build.mjs"
   }
 }

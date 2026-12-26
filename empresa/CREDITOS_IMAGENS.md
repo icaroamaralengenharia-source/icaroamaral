@@ -43,6 +43,10 @@ O usuário identificou a primeira como a foto do prédio e determinou seu uso no
 
 O modelo estrutural 3D, a antiga foto de inspeção de RDNE Stock project e a fotografia escura do martelo foram retirados da página. A composição clara com prancheta e martelo é a imagem atual do terceiro card. O usuário esclareceu que o material da loja é uma imagem estática: `assets/visualizacao-complexo-comercial.webp`. Essa imagem ocupa o lugar do modelo 3D na galeria do primeiro card, preservando a proporção, e continua no segundo card e em seu modal. A versão atual está sem assinatura, conforme a revisão solicitada pelo proprietário. Todas as imagens utilizadas estão incluídas no pacote.
 
+## Mascote ELO
+
+`assets/elo-mascot.webp` reutiliza o mascote existente em `assets/elo-mascot.png` do projeto ELO do proprietário. A conversão para WebP é sem perdas e conserva os pixels e as dimensões de 1254 × 1254 px. A imagem aparece no cabeçalho do assistente após a abertura; o botão fechado usa um ícone vetorial leve.
+
 ## Referências e fontes tipográficas
 
 O HTML e as quatro capturas originais foram fornecidos pelo usuário. Montserrat e Inter, incorporadas à prévia a partir dos links Google Fonts já presentes no HTML, conservam os arquivos e metadados originais. Titulares indicados: Montserrat Project Authors e Inter Project Authors. Licença indicada: https://openfontlicense.org.

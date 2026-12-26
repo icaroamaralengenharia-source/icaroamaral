@@ -29,7 +29,7 @@ const server = http.createServer(async (req, res) => {
     if (!url.pathname.startsWith(route)) { res.writeHead(404); return res.end('Rota não encontrada'); }
     const relative = decodeURIComponent(url.pathname.slice(route.length)) || 'index.html';
     const file = path.resolve(root, relative);
-    const publicFile = relative === 'index.html' || relative === 'app.mjs' || relative === 'config.mjs' || relative === 'styles.css' || relative === 'business-card.css' || relative === 'favicon.svg' || relative.startsWith('assets/') || relative.startsWith('fonts/');
+    const publicFile = ['index.html', 'app.mjs', 'config.mjs', 'styles.css', 'business-card.css', 'elo-widget.mjs', 'elo-widget.css', 'email-contact.mjs', 'email-contact.css', 'favicon.svg'].includes(relative) || relative.startsWith('assets/') || relative.startsWith('fonts/');
     if (!publicFile || !file.startsWith(root) || !(await stat(file)).isFile()) { res.writeHead(404); return res.end('Arquivo não encontrado'); }
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.end(await readFile(file));
