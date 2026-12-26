@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { site, contact, images, services, institutional, publicUrl, whatsappUrl, emailUrl } from './config.mjs';
 
@@ -15,7 +15,7 @@ const icon = (type) => {
 };
 const image = (key, gallery = false) => {
   const item = images[key];
-  return `<img src="${escape(item.src)}" srcset="${escape(item.srcset)}" sizes="${gallery ? '(max-width: 540px) calc(100vw - 72px), 430px' : '(min-width: 1152px) 330px, (min-width: 900px) 30vw, calc(100vw - 48px)'}" width="${item.width}" height="${item.height}" alt="${escape(item.alt)}" decoding="async"${gallery ? ' loading="lazy"' : ''}>`;
+  return `<img src="${escape(item.src)}" srcset="${escape(item.srcset)}" sizes="${gallery ? '(max-width: 540px) calc(100vw - 72px), 430px' : '(min-width: 1600px) 462px, (min-width: 900px) calc((100vw - 216px) / 3), (min-width: 700px) 636px, calc(100vw - 48px)'}" width="${item.width}" height="${item.height}" alt="${escape(item.alt)}" decoding="async"${gallery ? ' loading="lazy"' : ''}>`;
 };
 const cards = services.map(service => `<article class="service-card ${service.image}-card">
   <div class="card-media">${image(service.image)}</div>
@@ -23,9 +23,6 @@ const cards = services.map(service => `<article class="service-card ${service.im
   <button type="button" class="service-trigger" data-service="${service.id}" aria-haspopup="dialog" aria-controls="serviceModal" aria-label="Detalhes de ${escape(service.title)}"><span class="card-details">Detalhes</span></button></div>
 </article>`).join('\n');
 const indicators = institutional.metrics.length ? institutional.metrics : institutional.areas;
-const original = await readFile(new URL('./referencias-originais/mar_codex/previa_mar_imagens.html', root), 'utf8').catch(() => '');
-const extracted = original.match(/<svg viewbox="0 0 1200 100"[\s\S]*?<\/svg>/i)?.[0];
-if (extracted) await writeFile(new URL('./footer-drawing.svg', root), extracted.replace(/viewbox=/i, 'viewBox=').replace(/preserveaspectratio=/i, 'preserveAspectRatio=').replace(/ class="[^"]*"/, ' color="#b6bcc4"'));
 const galleryData = services.map(service => `<template id="gallery-${service.id}">${service.gallery.map(key => `<figure>${image(key, true)}<figcaption>${escape(images[key].caption)}</figcaption></figure>`).join('')}</template>`).join('\n');
 const markup = `<!doctype html>
 <html lang="pt-BR">
@@ -49,7 +46,7 @@ const markup = `<!doctype html>
   <link rel="preload" href="./fonts/inter-300.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="./fonts/montserrat-300.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="./fonts/fonts.css">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=20261226-2">
   <script type="module" src="./app.mjs"></script>
 </head>
 <body class="mar-page">
@@ -64,8 +61,7 @@ const markup = `<!doctype html>
     </section>
   </main>
   <footer class="mar-footer">
-    <div class="footer-drawing"><img src="./footer-drawing.svg" alt="" width="1200" height="100" aria-hidden="true"></div>
-    <div class="footer-contacts"><a href="${escape(whatsappUrl())}" target="_blank" rel="noopener noreferrer">${escape(contact.phone)}</a><span aria-hidden="true">|</span><a href="${escape(emailUrl)}">${escape(contact.email)}</a>${institutional.address ? `<span>${escape(institutional.address)}</span>` : ''}${institutional.instagram ? `<a href="${escape(institutional.instagram.url)}" target="_blank" rel="noopener noreferrer">${escape(institutional.instagram.label)}</a>` : ''}</div>
+    <div class="footer-drawing"><img src="./assets/panorama-arquitetonico-1536.webp" srcset="./assets/panorama-arquitetonico-768.webp 768w, ./assets/panorama-arquitetonico-1536.webp 1536w" sizes="(min-width: 1520px) 1440px, (min-width: 600px) calc(100vw - 80px), 100vw" alt="" width="1536" height="512" loading="lazy" decoding="async" aria-hidden="true"></div>
     <p class="footer-brand">${escape(site.brand)}</p>
   </footer>
   </div>

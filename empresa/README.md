@@ -7,7 +7,7 @@ Página estática integrada ao site de Ícaro Amaral, seguindo a estrutura exist
 Requisito: Node.js 18 ou superior. Não há instalação de dependências para gerar ou servir a página.
 
 ```powershell
-cd "C:\Users\Wia Engenharia\Documents\ChatGPT\SaaS Inspeção Técnica\stock-sku-013-isolated-release-20261114\empresa"
+cd "C:\Users\Wia Engenharia\Documents\ChatGPT\SaaS Inspeção Técnica\mar-empresa\publicacao-main\empresa"
 npm run build
 npm run check
 npm run preview
@@ -20,15 +20,15 @@ Abra http://127.0.0.1:5501/empresa/. Para outra porta, defina `$env:MAR_PORT = '
 - `app.mjs`: diálogos, foco, validação e abertura explícita do WhatsApp.
 - `styles.css`: estilos limitados à página MAR, incluindo celular, paisagem, foco e movimento reduzido.
 - `assets/` e `fonts/`: recursos locais. As imagens integrais e a assinatura da visualização arquitetônica são preservadas. As variantes só reduzem resolução/compressão; o enquadramento dos cards é feito por CSS.
-- `footer-drawing.svg`: desenho arquitetônico conservado da referência.
+- `assets/panorama-arquitetonico-1536.webp` e variante de 768 px: nova ilustração arquitetônica decorativa do rodapé, criada com IA para a página. O PNG original também está preservado em `assets/`.
 
-As referências originais completas permanecem em `mar-empresa/referencias-originais/mar_codex`, fora da pasta pública do site. O build aproveita essas referências quando disponíveis para extrair o desenho do rodapé; na pasta integrada, reutiliza o SVG já fornecido.
+As referências originais completas permanecem em `mar-empresa/referencias-originais/mar_codex`, fora da pasta pública do site. O build usa apenas os recursos locais atuais. A revisão visual posiciona a marca e os cards mais acima, dá mais espaço às fotos e usa cantos arredondados, um fundo suave com linhas e gradientes e a nova ilustração no rodapé.
 
 ## Contato e privacidade
 
 WhatsApp: (77) 98121-4968 / https://wa.me/5577981214968. E-mail: icaroamaralengenharia@gmail.com. O formulário não envia e-mail nem exige servidor, SMTP ou credenciais. Ele valida os campos e abre o WhatsApp com nome, contato, assunto e mensagem. O visitante revisa e toca em enviar. Um link alternativo fica disponível se a nova janela não abrir.
 
-Os dados permanecem nos campos enquanto a página está aberta, inclusive em caso de validação ou falha na abertura. Não há armazenamento local, analytics ou envio a serviços intermediários. Editar um campo invalida o link da solicitação anterior. O e-mail é um link `mailto:` visível e selecionável.
+Os dados permanecem nos campos enquanto a página está aberta, inclusive em caso de validação ou falha na abertura. Não há armazenamento local, analytics ou envio a serviços intermediários. Editar um campo invalida o link da solicitação anterior. Telefone e e-mail ficam nos atalhos e no diálogo de contato; não aparecem no rodapé. O e-mail permanece selecionável no diálogo e utiliza `mailto:`.
 
 ## Conteúdo pendente de confirmação
 

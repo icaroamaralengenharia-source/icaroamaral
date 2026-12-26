@@ -1,5 +1,9 @@
 # Créditos das imagens e mídias
 
+## Ilustração arquitetônica do rodapé
+
+`assets/panorama-arquitetonico.png` foi criada com IA para a composição visual desta página, com versões WebP de 768 e 1536 px. É uma ilustração decorativa original de um conjunto urbano, sem representar uma localização, um cliente ou uma obra executada pela MAR. Substitui o antigo desenho linear de edifícios e esquadro.
+
 ## Imagem atual do terceiro card — prancheta e martelo
 
 - Arquivo: `assets/laudos-prancheta-martelo.png`
