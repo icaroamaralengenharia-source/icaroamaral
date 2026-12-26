@@ -2,14 +2,14 @@
 
 ## Ilustração arquitetônica do rodapé
 
-`assets/panorama-arquitetonico.png` foi criada com IA para a composição visual desta página, com versões WebP de 768 e 1536 px. É uma ilustração decorativa original de um conjunto urbano, sem representar uma localização, um cliente ou uma obra executada pela MAR. Substitui o antigo desenho linear de edifícios e esquadro.
+`assets/panorama-arquitetonico.png` foi criada com IA para a composição visual desta página, com versões WebP de 768 e 1536 px. É uma ilustração decorativa original de um conjunto urbano, sem representar uma localização, um cliente ou uma obra executada pela A91. Substitui o antigo desenho linear de edifícios e esquadro.
 
 ## Imagem atual do terceiro card — prancheta e martelo
 
 - Arquivo: `assets/laudos-prancheta-martelo.png`
 - Origem: imagem ilustrativa gerada/editada com IA a partir da fotografia de referência identificada abaixo.
 - Descrição: prancheta com desenho técnico em destaque e martelo de tribunal como detalhe, sobre uma mesa clara e com iluminação suave.
-- Uso: ilustração dos serviços de perícias, laudos e relatórios; não representa um atendimento ou uma perícia real da MAR.
+- Uso: ilustração dos serviços de perícias, laudos e relatórios; não representa um atendimento ou uma perícia real da A91.
 
 A composição gerada é diferente da fotografia original e não deve ser atribuída diretamente a Sora Shimazaki. O crédito abaixo identifica a fotografia usada como referência.
 
@@ -43,9 +43,9 @@ O usuário identificou a primeira como a foto do prédio e determinou seu uso no
 
 O modelo estrutural 3D, a antiga foto de inspeção de RDNE Stock project e a fotografia escura do martelo foram retirados da página. A composição clara com prancheta e martelo é a imagem atual do terceiro card. O usuário esclareceu que o material da loja é uma imagem estática: `assets/visualizacao-complexo-comercial.webp`. Essa imagem ocupa o lugar do modelo 3D na galeria do primeiro card, preservando a proporção, e continua no segundo card e em seu modal. A versão atual está sem assinatura, conforme a revisão solicitada pelo proprietário. Todas as imagens utilizadas estão incluídas no pacote.
 
-## Mascote ELO
+## Símbolo ELO
 
-`assets/elo-mascot.webp` reutiliza o mascote existente em `assets/elo-mascot.png` do projeto ELO do proprietário. A conversão para WebP é sem perdas e conserva os pixels e as dimensões de 1254 × 1254 px. A imagem aparece no cabeçalho do assistente após a abertura; o botão fechado usa um ícone vetorial leve.
+O assistente utiliza um símbolo geométrico de elos, incluído como SVG no HTML, acompanhado da identificação ELO. Os recursos de imagem do projeto original permanecem preservados fora desta página.
 
 ## Referências e fontes tipográficas
 

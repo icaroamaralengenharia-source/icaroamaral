@@ -1,5 +1,5 @@
-export function renderEmailContact(email, escape, icon) {
-  const subject = 'Contato com a MAR Engenharia & Arquitetura';
+export function renderEmailContact(email, escape, icon, brand) {
+  const subject = 'Contato com a ' + brand;
   const gmail = 'https://mail.google.com/mail/?' + new URLSearchParams({ view: 'cm', fs: '1', to: email, su: subject });
   const outlook = 'https://outlook.live.com/mail/0/deeplink/compose?' + new URLSearchParams({ to: email, subject });
   const mailto = 'mailto:' + email + '?subject=' + encodeURIComponent(subject);

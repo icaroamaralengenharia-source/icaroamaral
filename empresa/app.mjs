@@ -1,4 +1,4 @@
-import { services, createRequestMessage, validateRequest, whatsappUrl } from './config.mjs?v=20261226-4';
+import { services, createRequestMessage, validateRequest, whatsappUrl } from './config.mjs?v=20261226-10';
 
 const serviceModal = document.getElementById('serviceModal');
 const contactModal = document.getElementById('contactModal');

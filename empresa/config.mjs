@@ -1,10 +1,12 @@
 // Fonte única para conteúdo, canais e futura mudança de domínio.
+const officeBrand = 'A91 - Engenharia & Arquitetura';
 export const site = {
   origin: 'https://www.icaroamaral.com.br',
   basePath: '/',
   route: 'empresa/',
-  brand: 'MAR Engenharia & Arquitetura',
-  title: 'MAR Engenharia & Arquitetura',
+  shortName: 'A91',
+  brand: officeBrand,
+  title: officeBrand,
   description: 'Escritório especializado em recuperação estrutural, fiscalização e gestão de obras e projetos de engenharia. Atendimento em todo o Brasil.',
 };
 export const contact = {
@@ -92,7 +94,7 @@ export const institutional = {
 export const presentation = {
   headline: 'Fiscalização - Recuperação Estrutural - Execução de Obras - Perícias de Engenharia - Projetos Arquitetônicos e Complementares',
   serviceArea: 'Atendimento em todo o Brasil',
-  officeName: 'MAR Engenharia & Arquitetura',
+  officeName: site.brand,
   officeTitle: 'O escritório',
   introduction: 'Escritório especializado em recuperação estrutural, fiscalização e gestão de obras.',
   nextStep: 'Desenvolvimento de projetos estruturais, arquitetônicos, elétricos, hidrossanitários e de combate a incêndio.',
@@ -108,7 +110,7 @@ export const whatsappUrl = (text = '') => contact.whatsappBase + contact.whatsap
 export const emailUrl = 'mailto:' + contact.email;
 
 export function createRequestMessage(values) {
-  return ['Olá! Gostaria de solicitar atendimento à MAR Engenharia & Arquitetura.', '',
+  return ['Olá! Gostaria de solicitar atendimento à ' + site.brand + '.', '',
     'Nome: ' + values.name.trim(), 'Contato: ' + values.contact.trim(),
     'Assunto: ' + values.subject, 'Mensagem: ' + values.message.trim()].join('\n');
 }

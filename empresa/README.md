@@ -1,4 +1,4 @@
-# MAR Engenharia & Arquitetura — cartão de visitas público
+# A91 - Engenharia & Arquitetura — cartão de visitas público
 
 A implementação gera a apresentação pública na página inicial e mantém `/empresa/` como acesso alternativo ao mesmo conteúdo. URL canônica: https://www.icaroamaral.com.br/. O acesso sem barra a `/empresa` redireciona para `/empresa/`, conforme o comportamento de diretórios do GitHub Pages.
 
@@ -18,7 +18,7 @@ Abra http://127.0.0.1:5501/ ou http://127.0.0.1:5501/empresa/. Para outra porta,
 - `config.mjs`: serviços, imagens, contatos, apresentação, região de atendimento, domínio e caminhos públicos. Edite aqui e execute o build para atualizar os cards, assuntos, galerias e metadados.
 - `build.mjs`: gera `../index.html` (página inicial) e `empresa/index.html`, sem Tailwind/CDN. Os dois documentos compartilham o conteúdo da configuração e usam os recursos de `empresa/`. O build atualiza a página inicial; não sobrescreve `sistemas.html`.
 - `app.mjs`: diálogos, foco, validação e abertura explícita do WhatsApp.
-- `styles.css`: estilos limitados à página MAR, incluindo celular, paisagem, foco e movimento reduzido.
+- `styles.css`: estilos limitados à página A91, incluindo celular, paisagem, foco e movimento reduzido.
 - `business-card.css`: composição da apresentação, chamadas de contato, bloco do escritório e silhueta discreta no topo. No computador, as linhas compartilhadas dos cards alinham os subtítulos e “Detalhes”; no celular, os cards mantêm o fluxo natural e seus intervalos.
 - `assets/` e `fonts/`: recursos locais. A visualização arquitetônica teve a assinatura removida a pedido do proprietário, mantendo as dimensões e a composição. O original assinado permanece nas referências fora dos recursos atuais. As variantes usam resolução/compressão adequadas; o enquadramento dos cards é feito por CSS.
 - `assets/panorama-arquitetonico-1536.webp` e variante de 768 px: nova ilustração arquitetônica decorativa do rodapé, criada com IA para a página. O PNG original também está preservado em `assets/`.
@@ -39,11 +39,11 @@ Os dados permanecem nos campos enquanto a página está aberta, inclusive em cas
 
 O atalho de e-mail abre as opções de escrever pelo Gmail, Outlook.com ou aplicativo configurado, além de copiar o endereço. Os links apenas abrem a composição; o visitante conclui o envio na própria conta. A cópia só é confirmada depois que a área de transferência aceita a operação; quando indisponível, o endereço é selecionado para cópia manual. `email-markup.mjs` gera o diálogo; `email-contact.mjs` e `.css` controlam a interação e a apresentação.
 
-## ELO — assistente virtual da MAR
+## ELO — assistente virtual da A91
 
 O botão no canto abre um atendimento inicial apenas após o clique. O painel apresenta os serviços e responde a dúvidas frequentes com informações de `config.mjs`; o visitante também pode escrever sua necessidade. Este fluxo local não usa IA generativa, o backend do ELO dos sistemas nem informações de obras ou contas. Novos assuntos e respostas podem ser editados em `elo-widget.mjs`.
 
-A conversa permanece somente na memória da página: fechar e reabrir mantém o relato; recarregar limpa a conversa. O botão “Falar com o escritório” abre o WhatsApp com os interesses selecionados e até as três mensagens livres mais recentes para o visitante revisar e enviar. Os cliques nos assuntos não retiram os relatos do resumo. O mascote é carregado apenas quando o painel abre. Escape e o botão de fechar devolvem o foco ao ícone; abrir um dos diálogos de atendimento fecha o painel sem roubar o foco.
+A conversa permanece somente na memória da página: fechar e reabrir mantém o relato; recarregar limpa a conversa. O botão “Falar com o escritório” abre o WhatsApp com os interesses selecionados e até as três mensagens livres mais recentes para o visitante revisar e enviar. Os cliques nos assuntos não retiram os relatos do resumo. A identidade do ELO usa um símbolo geométrico em grafite, incluído no HTML. Escape e o botão de fechar devolvem o foco ao ícone; abrir um dos diálogos de atendimento fecha o painel sem roubar o foco.
 
 ## Conteúdo pendente de confirmação
 
