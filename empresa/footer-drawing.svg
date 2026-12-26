@@ -1,0 +1,34 @@
+<svg viewBox="0 0 1200 100" fill="none" xmlns="http://www.w3.org/2000/svg" color="#b6bcc4" preserveAspectRatio="xMidYMax slice">
+                <!-- Linha de horizonte -->
+                <line x1="0" y1="95" x2="1200" y2="95" stroke="currentColor" stroke-width="1"></line>
+                <!-- Prédios esquerda (inspirado no caderno) -->
+                <polyline points="40,95 40,42 78,42 78,95" stroke="currentColor" stroke-width="1"></polyline>
+                <polyline points="92,95 92,28 135,28 135,95" stroke="currentColor" stroke-width="1"></polyline>
+                <line x1="100" y1="45" x2="127" y2="45" stroke="currentColor" stroke-width="0.7"></line>
+                <line x1="100" y1="60" x2="127" y2="60" stroke="currentColor" stroke-width="0.7"></line>
+                <polyline points="150,95 150,55 188,55 188,95" stroke="currentColor" stroke-width="1"></polyline>
+                <polyline points="205,95 205,35 245,35 245,95" stroke="currentColor" stroke-width="1"></polyline>
+                <polyline points="262,95 262,62 310,62 310,95" stroke="currentColor" stroke-width="1"></polyline>
+                <!-- Traços de perspectiva/água no centro -->
+                <path d="M350 82 Q 420 77, 490 82 T 630 82" stroke="currentColor" stroke-width="0.6"></path>
+                <path d="M400 89 Q 480 85, 560 89 T 720 89" stroke="currentColor" stroke-width="0.6"></path>
+                <!-- Torres centrais -->
+                <polyline points="750,95 750,48 778,48 778,95" stroke="currentColor" stroke-width="1"></polyline>
+                <polyline points="790,95 790,32 820,32 820,95" stroke="currentColor" stroke-width="1"></polyline>
+                <!-- Esquadro / Régua minimalista na direita (remetendo ao esboço) -->
+                <path d="M880 95 L1140 95 L1140 12 L1115 12 L1115 70 L880 70 Z" stroke="currentColor" stroke-width="1"></path>
+                <!-- Marcações de régua -->
+                <line x1="910" y1="70" x2="910" y2="78" stroke="currentColor" stroke-width="0.8"></line>
+                <line x1="940" y1="70" x2="940" y2="82" stroke="currentColor" stroke-width="0.8"></line>
+                <line x1="970" y1="70" x2="970" y2="78" stroke="currentColor" stroke-width="0.8"></line>
+                <line x1="1000" y1="70" x2="1000" y2="82" stroke="currentColor" stroke-width="0.8"></line>
+                <line x1="1030" y1="70" x2="1030" y2="78" stroke="currentColor" stroke-width="0.8"></line>
+                <line x1="1060" y1="70" x2="1060" y2="82" stroke="currentColor" stroke-width="0.8"></line>
+                <line x1="1090" y1="70" x2="1090" y2="78" stroke="currentColor" stroke-width="0.8"></line>
+                <line x1="1115" y1="28" x2="1125" y2="28" stroke="currentColor" stroke-width="0.8"></line>
+                <line x1="1115" y1="45" x2="1128" y2="45" stroke="currentColor" stroke-width="0.8"></line>
+                <line x1="1115" y1="60" x2="1125" y2="60" stroke="currentColor" stroke-width="0.8"></line>
+                <!-- Lápis sutil inclinado -->
+                <line x1="955" y1="52" x2="1045" y2="18" stroke="currentColor" stroke-width="1"></line>
+                <line x1="958" y1="57" x2="1048" y2="23" stroke="currentColor" stroke-width="1"></line>
+            </svg>

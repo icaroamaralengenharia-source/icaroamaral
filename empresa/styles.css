@@ -1,0 +1,248 @@
+/* MAR — estilos locais, sem compilador ou dependências de rede. */
+body.mar-page {
+  --mar-graphite: #1a1a1a;
+  --mar-muted: #666;
+  --mar-ice: #f9f9f9;
+  --mar-line: #e5e5e5;
+  margin: 0;
+  min-height: 100vh;
+  color: var(--mar-graphite);
+  background: #fff;
+  font: 300 16px/1.65 "Inter", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.mar-page *, .mar-page *::before, .mar-page *::after { box-sizing: border-box; }
+.mar-page ::selection { background: #1a1a1a; color: #fff; }
+.mar-page [hidden] { display: none !important; }
+.mar-page button, .mar-page input, .mar-page select, .mar-page textarea { font: inherit; }
+.mar-page button, .mar-page a { -webkit-tap-highlight-color: transparent; }
+.mar-page button { cursor: pointer; }
+.mar-page a { color: inherit; text-underline-offset: 4px; }
+.mar-page svg { display: block; }
+.mar-page :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--mar-graphite);
+  outline-offset: 4px;
+}
+.mar-page.modal-open { overflow: hidden; }
+.mar-page .skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 12px;
+  left: 12px;
+  padding: 10px 16px;
+  background: #fff;
+  border: 1px solid var(--mar-graphite);
+  transform: translateY(-160%);
+}
+.mar-page .skip-link:focus { transform: none; }
+.mar-page .mar-header { padding: 64px 24px 48px; text-align: center; }
+.mar-page .mar-header h1 {
+  margin: 0;
+  padding-left: .28em;
+  font: 300 36px/1.25 "Montserrat", Arial, sans-serif;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+}
+.mar-page .mar-header p {
+  margin: 8px 0 0;
+  color: var(--mar-muted);
+  font: 300 14px/1.8 "Montserrat", Arial, sans-serif;
+  letter-spacing: .35em;
+  text-transform: uppercase;
+}
+.mar-page .mar-main { width: 100%; max-width: 1152px; margin: 0 auto; padding: 0 48px; }
+.mar-page .service-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.mar-page .service-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--mar-line);
+  border-radius: 8px;
+  background: #fff;
+  transition: border-color .25s, box-shadow .25s;
+}
+.mar-page .service-card:has(.service-trigger:focus-visible) { outline: 2px solid #1a1a1a; outline-offset: 4px; }
+.mar-page .service-trigger {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: auto;
+  margin-top: auto;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+}
+.mar-page .service-trigger::after { content: ""; position: absolute; inset: 0; }
+.mar-page .service-trigger:focus-visible { outline-offset: -3px; }
+.mar-page .card-media { display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: var(--mar-ice); }
+.mar-page .card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform .7s cubic-bezier(.25,.46,.45,.94), filter .5s;
+}
+.mar-page .building-card .card-media img,
+.mar-page .service-card[data-service="building"] .card-media img { object-position: 50% 35%; filter: grayscale(35%); }
+.mar-page .architecture-card .card-media img,
+.mar-page .service-card[data-service="architecture"] .card-media img { object-fit: contain; }
+.mar-page .card-content { display: flex; flex: 1; flex-direction: column; width: 100%; padding: 24px; border-top: 1px solid var(--mar-line); }
+.mar-page .card-content h2 {
+  margin: 0;
+  font: 400 16px/1.6 "Montserrat", Arial, sans-serif;
+  letter-spacing: .10em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.mar-page .card-service-list { display: grid; gap: 5px; margin: 12px 0 0; padding: 0; color: var(--mar-muted); list-style: none; font-size: 14px; line-height: 1.65; letter-spacing: .015em; }
+.mar-page .card-service-list li { margin: 0; overflow-wrap: anywhere; }
+.mar-page .card-details { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 24px; color: var(--mar-muted); font-size: 12px; line-height: 1.5; letter-spacing: .20em; text-transform: uppercase; }
+.mar-page .mar-indicators { margin-top: 96px; padding-top: 48px; border-top: 1px solid var(--mar-line); text-align: center; }
+.mar-page .mar-indicators > :is(h2, p) { margin: 0 0 44px; color: var(--mar-muted); font: 300 14px/1.9 "Montserrat", Arial, sans-serif; letter-spacing: .23em; text-transform: uppercase; }
+.mar-page .indicator-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; max-width: 896px; margin: auto; }
+.mar-page .indicator-grid > div { display: flex; min-width: 0; flex-direction: column; align-items: center; padding: 0 16px; }
+.mar-page .indicator-grid > div + div { border-left: 1px solid var(--mar-line); }
+.mar-page .indicator-grid strong { font: 300 28px/1.5 "Montserrat", Arial, sans-serif; letter-spacing: .045em; }
+.mar-page .indicator-grid span { margin-top: 8px; color: var(--mar-muted); font-size: 12px; line-height: 1.8; letter-spacing: .10em; text-transform: uppercase; }
+.mar-page .mar-footer { margin-top: 100px; }
+.mar-page .footer-drawing { width: 100%; max-width: 1152px; margin: 0 auto; padding: 0 24px; overflow: hidden; color: #d1d5db; opacity: .55; }
+.mar-page .footer-drawing svg { width: 100%; height: 80px; }
+.mar-page .footer-drawing img { display: block; width: 100%; height: 80px; object-fit: cover; object-position: bottom; }
+.mar-page .footer-contacts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 28px; margin: 0; padding: 24px; border-top: 1px solid var(--mar-line); color: var(--mar-muted); font-size: 14px; line-height: 1.7; }
+.mar-page .footer-contacts a { overflow-wrap: anywhere; text-decoration: none; }
+.mar-page .footer-contacts a:hover { color: var(--mar-graphite); text-decoration: underline; }
+.mar-page .footer-brand { margin: 0; padding: 0 24px 24px; color: var(--mar-muted); text-align: center; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.mar-page .contact-shortcuts { position: fixed; z-index: 20; top: 50%; right: 20px; display: flex; flex-direction: column; gap: 12px; transform: translateY(-50%); }
+.mar-page .shortcut { position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--mar-line); border-radius: 6px; background: rgba(255,255,255,.97); color: var(--mar-graphite); text-decoration: none; box-shadow: 0 4px 16px #0000000f; transition: background .2s, color .2s, border-color .2s; }
+.mar-page .shortcut svg { width: 18px; height: 18px; }
+.mar-page .tooltip { position: absolute; right: 56px; top: 50%; padding: 6px 12px; border-radius: 3px; background: var(--mar-graphite); color: #fff; font-size: 12px; line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateY(-50%); transition: opacity .2s; }
+.mar-page .shortcut:is(:hover,:focus-visible) .tooltip { opacity: 1; }
+.mar-page .mar-dialog {
+  position: fixed;
+  top: calc(var(--mar-viewport-top, 0px) + var(--mar-viewport-height, 100dvh) / 2);
+  right: 0;
+  bottom: auto;
+  left: 0;
+  translate: 0 -50%;
+  width: min(512px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(var(--mar-viewport-height, 100dvh) - 24px);
+  margin: 0 auto;
+  padding: 0;
+  overflow: clip;
+  border: 1px solid var(--mar-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--mar-graphite);
+  box-shadow: 0 24px 70px #0003;
+}
+.mar-page .mar-dialog[open] { display: flex; animation: mar-dialog-in .2s ease-out; }
+.mar-page .mar-dialog::backdrop { background: #0005; backdrop-filter: blur(2px); }
+.mar-page #contactModal { width: min(448px, calc(100% - 24px)); }
+.mar-page .dialog-shell { display: flex; flex-direction: column; width: 100%; min-height: 0; max-height: calc(var(--mar-viewport-height, 100dvh) - 26px); }
+.mar-page .dialog-header { position: relative; z-index: 1; flex: 0 0 auto; padding: 36px 40px 22px; background: #fff; }
+.mar-page .eyebrow { display: block; margin: 0 44px 8px 0; color: var(--mar-muted); font-size: 12px; line-height: 1.5; letter-spacing: .23em; text-transform: uppercase; }
+.mar-page .dialog-header h2 { margin: 0; padding-right: 22px; font: 300 22px/1.45 "Montserrat", Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; overflow-wrap: anywhere; }
+.mar-page .dialog-header p:not(.eyebrow) { margin: 10px 0 0; color: var(--mar-muted); font-size: 14px; line-height: 1.6; }
+.mar-page .dialog-close { position: absolute; z-index: 2; top: 20px; right: 20px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 4px; background: #fff; color: var(--mar-muted); }
+.mar-page .dialog-close svg { display: none; }
+.mar-page .dialog-close::before, .mar-page .dialog-close::after { content: ""; position: absolute; width: 16px; height: 1px; background: currentColor; transform: rotate(45deg); }
+.mar-page .dialog-close::after { transform: rotate(-45deg); }
+.mar-page .dialog-close:hover { color: var(--mar-graphite); background: var(--mar-ice); }
+.mar-page .dialog-scroll { flex: 1 1 auto; min-height: 0; padding: 0 40px 30px; overflow: auto; overscroll-behavior: contain; scroll-padding-block: 16px; }
+.mar-page .service-description { margin: 0; padding-top: 22px; border-top: 1px solid var(--mar-line); font-size: 16px; line-height: 1.75; }
+.mar-page .service-items { display: grid; gap: 10px; margin: 22px 0 0; padding-left: 18px; color: var(--mar-muted); font-size: 14px; line-height: 1.65; }
+.mar-page .service-items li { padding-left: 3px; }
+.mar-page .service-gallery { display: grid; gap: 24px; margin-top: 26px; }
+.mar-page .service-gallery:empty { display: none; }
+.mar-page .service-gallery figure { margin: 0; }
+.mar-page .service-gallery img { display: block; width: 100%; height: auto; border-radius: 5px; background: var(--mar-ice); object-fit: contain; }
+.mar-page .service-gallery figcaption { margin-top: 8px; color: var(--mar-muted); font-size: 12px; line-height: 1.65; letter-spacing: .025em; }
+.mar-page .dialog-actions { position: relative; flex: 0 0 auto; display: flex; justify-content: flex-end; padding: 20px 40px 28px; border-top: 1px solid var(--mar-line); background: #fff; }
+.mar-page .button-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 13px 22px; border: 1px solid var(--mar-graphite); border-radius: 4px; background: var(--mar-graphite); color: #fff; font-size: 12px; font-weight: 400; line-height: 1.7; letter-spacing: .14em; text-align: center; text-transform: uppercase; text-decoration: none; transition: background .2s; }
+.mar-page .button-primary:hover { background: #000; }
+.mar-page #contactForm { display: grid; gap: 18px; }
+.mar-page .field { min-width: 0; }
+.mar-page .field label { display: block; margin-bottom: 6px; color: var(--mar-muted); font-size: 14px; font-weight: 400; line-height: 1.5; letter-spacing: .09em; text-transform: uppercase; }
+.mar-page .field :is(input,select,textarea) { display: block; width: 100%; min-width: 0; min-height: 44px; padding: 10px 13px; border: 1px solid var(--mar-line); border-radius: 4px; background: var(--mar-ice); color: var(--mar-graphite); font-size: 16px; font-weight: 400; line-height: 1.5; }
+.mar-page .field :is(input,textarea)::placeholder { color: #777; opacity: 1; font-weight: 300; }
+.mar-page .field :is(input,select,textarea):focus { border-color: var(--mar-graphite); }
+.mar-page .field select { appearance: none; padding-right: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23666' stroke-width='1.2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 12px 8px; }
+.mar-page .field textarea { min-height: 110px; resize: vertical; }
+.mar-page .field [aria-invalid="true"] { border-color: #a32828; }
+.mar-page .field-error { margin: 6px 0 0; color: #922222; font-size: 14px; line-height: 1.5; }
+.mar-page .form-note { margin: 0; color: var(--mar-muted); font-size: 14px; line-height: 1.65; }
+.mar-page .form-status { margin: 0; padding: 12px; border: 1px solid var(--mar-line); border-radius: 4px; background: var(--mar-ice); font-size: 14px; line-height: 1.6; }
+.mar-page .form-status:empty { display: none; }
+.mar-page #contactIntro { margin-bottom: 22px; }
+.mar-page .contact-direct { display: grid; gap: 8px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--mar-line); color: var(--mar-muted); font-size: 14px; }
+.mar-page .contact-direct a { overflow-wrap: anywhere; }
+.mar-page .noscript-note { margin: 24px; font-size: 14px; }
+.mar-page .fallback-link { display: inline-block; margin-top: 8px; overflow-wrap: anywhere; font-size: 14px; }
+.mar-page .contact-links { display: grid; gap: 8px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--mar-line); color: var(--mar-muted); font-size: 14px; }
+.mar-page .contact-links a { overflow-wrap: anywhere; }
+@media (hover: hover) {
+  .mar-page .service-card:hover { border-color: #b8b8b8; box-shadow: 0 12px 30px #0000000a; }
+  .mar-page .service-card:hover .card-media img { transform: scale(1.04); filter: none; }
+  .mar-page .architecture-card:hover .card-media img,
+  .mar-page .service-card[data-service="architecture"]:hover .card-media img { transform: none; }
+  .mar-page .service-card:hover .card-details { color: var(--mar-graphite); }
+  .mar-page .shortcut:hover { border-color: var(--mar-graphite); color: #fff; background: var(--mar-graphite); }
+}
+@media (max-width: 1199px) and (min-width: 900px) {
+  .mar-page .mar-main { padding-right: 80px; padding-left: 32px; }
+  .mar-page .service-grid { gap: 22px; }
+  .mar-page .card-content { padding: 20px; }
+}
+@media (max-width: 899px) {
+  body.mar-page { height: 100dvh; overflow: hidden; }
+  .mar-page .mar-site-content { height: calc(100dvh - 69px - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+  .mar-page.modal-open .mar-site-content { overflow-y: hidden; }
+  .mar-page .mar-main { max-width: 660px; padding: 0 32px; }
+  .mar-page .service-grid { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .mar-page .contact-shortcuts { top: auto; right: 0; bottom: 0; left: 0; flex-direction: row; justify-content: center; gap: 16px; padding: 12px 24px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--mar-line); background: rgba(255,255,255,.98); transform: none; }
+  .mar-page .tooltip { top: auto; right: auto; bottom: 54px; transform: none; }
+  .mar-page .mar-footer { margin-top: 80px; }
+}
+@media (max-width: 599px) {
+  .mar-page .mar-header { padding: 48px 24px 32px; }
+  .mar-page .mar-header h1 { font-size: 28px; }
+  .mar-page .mar-header p { font-size: 12px; letter-spacing: .25em; }
+  .mar-page .mar-main { padding: 0 24px; }
+  .mar-page .mar-indicators { margin-top: 64px; padding-top: 36px; }
+  .mar-page .mar-indicators > :is(h2,p) { margin-bottom: 32px; }
+  .mar-page .indicator-grid { grid-template-columns: minmax(0,1fr); gap: 30px; }
+  .mar-page .indicator-grid > div + div { border: 0; }
+  .mar-page .indicator-grid strong { font-size: 26px; }
+  .mar-page .mar-footer { margin-top: 64px; }
+  .mar-page .footer-drawing svg { height: 64px; }
+  .mar-page .footer-drawing img { height: 64px; }
+  .mar-page .footer-contacts > span[aria-hidden] { display: none; }
+  .mar-page .footer-contacts { flex-direction: column; gap: 8px; padding: 22px 18px; }
+  .mar-page .dialog-header { padding: 28px 26px 20px; }
+  .mar-page .dialog-header h2 { font-size: 20px; }
+  .mar-page .dialog-close { top: 12px; right: 12px; }
+  .mar-page .dialog-scroll { padding-right: 26px; padding-left: 26px; }
+  .mar-page .dialog-actions { padding: 16px 26px 20px; }
+  .mar-page .dialog-actions .button-primary { width: 100%; padding-right: 12px; padding-left: 12px; }
+}
+@media (max-height: 480px) {
+  .mar-page .dialog-header { padding-top: 16px; padding-bottom: 12px; }
+  .mar-page .dialog-header h2 { font-size: 18px; line-height: 1.4; letter-spacing: .07em; }
+  .mar-page .eyebrow { margin-bottom: 4px; font-size: 12px; }
+  .mar-page .dialog-header p:not(.eyebrow) { margin-top: 5px; }
+  .mar-page .dialog-close { top: 8px; }
+  .mar-page .dialog-actions { padding-top: 10px; padding-bottom: 10px; }
+  .mar-page .service-description { padding-top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mar-page *, .mar-page *::before, .mar-page *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .mar-page .service-card:hover .card-media img { transform: none; }
+}
+@keyframes mar-dialog-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
