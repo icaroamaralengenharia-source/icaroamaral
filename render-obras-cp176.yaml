@@ -13,3 +13,8 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 24.16.0
+      - key: ELO_CUSTODIA_ANON_KEY
+        fromService:
+          type: web
+          name: obrareport-backend
+          envVarKey: SUPABASE_ANON_KEY
