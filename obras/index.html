@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Obras · ELO</title>
+  <link rel="stylesheet" href="/obras/estilo.css">
+  <script src="/assets/elo-public-config.js" defer></script>
+  <script src="/assets/elo-workspace-config.js" defer></script>
+  <script src="/obras/interface.js" defer></script>
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/elo-favicon-cp142.png">
+  <style id="elo-cp175-work-brand">
+    .obra-header .marca img {
+      display: block;
+      box-sizing: border-box;
+      padding: 2px;
+      border-radius: 9px;
+      background: #f4f8fa;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <header class="obra-header">
+    <div class="container">
+      <p class="marca"><img src="/assets/elo-favicon-cp142.png" width="42" height="42" alt="ELO"></p>
+      <h1 id="obra-titulo">Projetos</h1>
+      <nav class="voltar" aria-label="Navegação principal">
+        <a href="/obras/" id="voltar-obras" hidden>Voltar às obras</a>
+        <a href="/elo.html">Voltar ao chat</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <p id="status" role="status">Carregando obras autorizadas…</p>
+    <section id="obras-lista" aria-label="Obras disponíveis" hidden>
+      <ul id="obras-itens"></ul>
+    </section>
+    <div id="obra-conteudo" hidden>
+      <nav class="etapas" aria-label="Etapas da obra">
+        <a href="#pedido" id="pedido-nav" hidden>Pedido</a>
+        <a href="#rdo">RDO</a>
+        <a href="#stock">StockFull</a>
+        <a href="#historico">Histórico</a>
+      </nav>
+      <dl class="resumo">
+        <div class="resumo-metrica"><dt id="saldo-rotulo">Saldo no fechamento</dt><dd id="saldo-resumo">—</dd></div>
+        <div class="resumo-metrica" id="desvio-destaque"><dt>Desvio no semanal</dt><dd id="desvio-resumo">—</dd></div>
+        <div class="resumo-periodo"><dt>Período do semanal</dt><dd id="semana-periodo">—</dd></div>
+        <div><dt>RDO vigente</dt><dd id="rdo-vigente">—</dd></div>
+        <div><dt>Semanal</dt><dd id="semana-estado">—</dd></div>
+      </dl>
+      <details class="detalhes">
+        <summary>Detalhes</summary>
+        <dl>
+          <dt>ID da obra</dt><dd id="obra-id">—</dd>
+          <dt>ID do RDO vigente</dt><dd id="rdo-id">—</dd>
+          <dt>ID do PDF semanal</dt><dd id="semanal-id">—</dd>
+        </dl>
+      </details>
+      <div class="etapas-grid" id="etapas-execucao">
+        <section id="pedido" class="painel" aria-labelledby="pedido-titulo" hidden>
+          <h2 id="pedido-titulo">Conferir pedido</h2>
+          <p id="pedido-base" class="apoio"></p>
+          <form id="pedido-form">
+            <label for="pedido-input">Quantidade pedida</label>
+            <div class="pedido-controles">
+              <input id="pedido-input" name="quantity" type="number" inputmode="decimal" min="0.001" step="any" required>
+              <button type="submit" id="pedido-conferir">Conferir pedido</button>
+            </div>
+          </form>
+          <p id="pedido-resultado" role="status"></p>
+        </section>
+        <section id="rdo" class="painel" aria-labelledby="rdo-titulo">
+          <h2 id="rdo-titulo">Diário de obra</h2>
+          <p id="rdo-referencia" class="apoio"></p>
+          <div class="table-wrap">
+            <table id="rdo-revisions" aria-label="Revisões gravadas do RDO">
+              <thead><tr><th scope="col">Revisão</th><th scope="col">Data</th><th scope="col">Quantidade</th><th scope="col">Estado</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <section id="stock" class="painel" aria-labelledby="stock-titulo">
+        <h2 id="stock-titulo" tabindex="-1">StockFull</h2>
+        <p id="stock-balance">—</p>
+        <p id="stock-cobertura" class="apoio">Saldos do período registrado no semanal.</p>
+        <ul id="stock-balances"></ul>
+        <div class="table-wrap">
+          <table id="stock-movements" aria-label="Movimentos do StockFull na semana">
+            <thead><tr><th scope="col">Movimento</th><th scope="col">Data</th><th scope="col">Quantidade</th><th scope="col" id="movimento-referencia">Vínculo</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+      <section id="historico" class="painel" aria-labelledby="historico-titulo">
+        <h2 id="historico-titulo">Histórico do semanal</h2>
+        <p id="weekly-summary" class="apoio"></p>
+        <ul id="weekly-history" class="documentos"></ul>
+        <p id="historico-status" role="status"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

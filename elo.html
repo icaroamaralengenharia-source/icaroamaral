@@ -4,8 +4,8 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>ELO CORE | Pergunte ao ELO</title>
-  <meta name="description" content="Converse com o ELO CORE.">
+  <title>ELO | Pergunte ao ELO</title>
+  <meta name="description" content="Converse com o ELO.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -89,12 +89,110 @@
       text-align: right;
     }
   </style>
+  <link rel="stylesheet" href="/assets/elo-workspace-nav.css?v=cp175-entrega-web-v1">
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/elo-favicon-cp142.png">
+  
+<style id="elo-cp175-brand-css">
+  body[data-elo-product="chat"].elo-cp175-brand {
+    --elo-cp175-ink: #0b223a;
+    --elo-cp175-accent: #1c5c6d;
+    --elo-cp175-divider: #d9e5e9;
+    --elo-cp175-sidebar: 220px;
+    color: var(--elo-cp175-ink);
+    background-color: #f4f8fa;
+    background-image:
+      linear-gradient(#1c5c6d0a 1px, transparent 1px),
+      linear-gradient(90deg, #1c5c6d0a 1px, transparent 1px),
+      radial-gradient(ellipse at 53% 30%, #ffffff 7%, transparent 72%);
+    background-size: 24px 24px, 24px 24px, auto;
+  }
+  body[data-elo-product="chat"].elo-cp175-brand::before,
+  body[data-elo-product="chat"].elo-cp175-brand::after {
+    content: none;
+  }
+  .elo-cp175-brand .elo-cp175-brand-image {
+    display: block;
+    flex: none;
+    max-width: 100%;
+    object-fit: contain;
+  }
+  .elo-cp175-brand .elo-cp175-welcome-mark {
+    margin-inline: auto;
+    margin-block-end: 2px;
+  }
+  .elo-cp175-brand .elo-desktop-sidebar {
+    flex-basis: var(--elo-cp175-sidebar);
+    width: var(--elo-cp175-sidebar);
+    min-width: var(--elo-cp175-sidebar);
+    padding: 16px 12px;
+    gap: 12px;
+    border-color: var(--elo-cp175-divider);
+    background: #ffffffed;
+    box-shadow: 4px 0 20px #0b223a08;
+  }
+  .elo-cp175-brand .elo-sidebar-brand {
+    padding-inline: 8px;
+  }
+  .elo-cp175-brand .elo-sidebar-new-chat {
+    min-height: 40px;
+    color: #124655;
+    border-color: #ccdde3;
+    background: #edf5f7;
+    box-shadow: none;
+  }
+  .elo-cp175-brand .elo-sidebar-item {
+    color: #324d60;
+  }
+  body[data-elo-product="chat"].elo-cp175-brand .elo-product-top {
+    border-color: var(--elo-cp175-divider);
+    background: #ffffffee;
+  }
+  body[data-elo-product="chat"].elo-cp175-brand .elo-product-brand {
+    grid-template-columns: max-content;
+  }
+  body[data-elo-product="chat"].elo-cp175-brand.elo-empty-state .elo-hero-title {
+    color: var(--elo-cp175-ink);
+    font-size: clamp(1.55rem, 2.7vw, 2.55rem);
+    letter-spacing: -0.035em;
+  }
+  body[data-elo-product="chat"].elo-cp175-brand .elo-product-chat .elo-input-hint {
+    color: #486272;
+    border-color: var(--elo-cp175-divider);
+    background: #ffffffde;
+    box-shadow: none;
+  }
+  body[data-elo-product="chat"].elo-cp175-brand .elo-product-chat .elo-input-row {
+    border-color: var(--elo-cp175-divider);
+    box-shadow: 0 12px 30px #0b223a13;
+  }
+  body[data-elo-product="chat"].elo-cp175-brand .elo-product-chat .elo-input-row > .elo-send-button {
+    color: white;
+    border-color: #1c5c6d;
+    background: var(--elo-cp175-accent);
+  }
+  @media (min-width: 769px) {
+    body[data-elo-product="chat"].elo-cp175-brand.elo-authenticated .elo-product-top,
+    body[data-elo-product="chat"].elo-cp175-brand.elo-auth-required.elo-local-readonly .elo-product-top {
+      left: var(--elo-cp175-sidebar);
+    }
+  }
+  @media (max-width: 768px) {
+    .elo-cp175-brand .elo-cp175-welcome-mark {
+      width: 52px;
+      height: 52px;
+    }
+  }
+  @media (max-height: 480px) {
+    .elo-cp175-brand .elo-cp175-welcome-mark {
+      display: none;
+    }
+  }
+</style>
 </head>
-<body class="elo-auth-required elo-empty-state" data-elo-mode="standalone" data-elo-product="chat">
-  <header class="elo-product-top" aria-label="ELO CORE">
+<body class="elo-auth-required elo-empty-state elo-cp175-brand" data-elo-mode="standalone" data-elo-product="chat">
+  <header class="elo-product-top" aria-label="ELO">
     <a class="elo-product-brand elo-product-brand--compact" href="index.html" aria-label="Voltar ao início">
-      <span class="elo-mark" aria-hidden="true"></span>
-      <strong class="elo-brand-name">ELO CORE</strong>
+      <img class="elo-cp175-brand-image" src="/assets/elo-favicon-cp142.png" width="36" height="36" alt="" aria-hidden="true">
     </a>
     <button class="elo-mobile-menu-toggle" type="button" data-elo-mobile-menu-toggle aria-expanded="false" aria-controls="elo-core-actions-menu" aria-label="Abrir menu de ações">
       <span aria-hidden="true">⋮</span>
@@ -111,6 +209,8 @@
           <div>Bundle WebView: <span data-elo-profile-bundle>Aguardando versão carregada</span></div>
         </div>
       </details>
+      <a class="elo-mobile-menu-proxy elo-workspace-menu" href="/obras/" data-web-projects="mobile">Projetos</a>
+      <a class="elo-mobile-menu-proxy elo-workspace-menu" href="/obras/#stock" data-web-stock="mobile">Stock Full</a>
       <button type="button" class="elo-mobile-menu-proxy" data-elo-mobile-menu-action="new-chat">Nova conversa</button>
       <button type="button" data-elo-history>Histórico</button>
       <button type="button" data-elo-memory>Memória</button>
@@ -183,11 +283,7 @@
 
   <aside class="elo-desktop-sidebar" aria-label="Módulos do ELO">
     <div class="elo-sidebar-brand" aria-label="ELO">
-      <span class="elo-sidebar-brand-mark" aria-hidden="true">E</span>
-      <span>
-        <strong>ELO</strong>
-        <small>CORE</small>
-      </span>
+      <img class="elo-cp175-brand-image" src="/assets/elo-favicon-cp142.png" width="42" height="42" alt="" aria-hidden="true">
     </div>
     <button type="button" class="elo-sidebar-new-chat" data-elo-new-chat>
       <span class="elo-sidebar-plus" aria-hidden="true">+</span>
@@ -203,7 +299,7 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="M8 2v4M16 2v4"/></svg>
         <span>Diário de Obras</span>
       </a>
-      <a class="elo-sidebar-item" data-elo-sidebar-action="stock" href="stockfull.html">
+      <a class="elo-sidebar-item" data-elo-sidebar-action="stock" href="/obras/#stock">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 8 8-4 8 4-8 4zM4 8v9l8 4 8-4V8M12 12v9"/><path d="m8 6 8 4"/></svg>
         <span>Stock Full</span>
       </a>
@@ -211,17 +307,17 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19V5M5 19h15"/><path d="m8 15 3-4 3 2 4-6"/><path d="M17 7h1v1"/></svg>
         <span>Orçamentos</span>
       </a>
-      <span class="elo-sidebar-item is-disabled" aria-disabled="true" title="Nenhuma ação disponível nesta shell">
+      <a class="elo-sidebar-item" href="/obras/" data-web-projects="desktop">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5.5h14v13H5z"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></svg>
         <span>Projetos</span>
-        <small>Sem ação</small>
-      </span>
+      </a>
     </nav>
   </aside>
 
   <main class="elo-product-shell" aria-labelledby="elo-product-title">
     <section class="elo-product-center">
       <div class="elo-product-heading elo-core-welcome">
+        <img class="elo-cp175-brand-image elo-cp175-welcome-mark" src="/assets/elo-favicon-cp142.png" width="68" height="68" alt="" aria-hidden="true">
         <h1 id="elo-product-title" class="elo-hero-title" aria-live="polite">
           <span class="elo-rotating-text" data-elo-rotating-text>Oi, to aqui</span>
         </h1>
@@ -565,13 +661,13 @@
   <script src="relatorio-qualidade-obras/elo-offline-router.js?v=20261003-player-v2"></script>
   <script src="relatorio-qualidade-obras/elo-offline-core-v2.js?v=20261012-greeting-question-v1"></script>
   <script src="relatorio-qualidade-obras/elo-live-data-router.js?v=20261004-live-data-v1"></script>
-  <script src="relatorio-qualidade-obras/elo-assistente.js?v=20261016-rdo-cancel-hotfix-v1"></script>
+  <script src="relatorio-qualidade-obras/elo-assistente-cp176.js?v=20261220-chat-auth-state-v1"></script>
   <script src="relatorio-qualidade-obras/elo-pause-game.js?v=20260907-edu-rex-v20"></script>
   <script src="./relatorio-qualidade-obras/elo-native-diagnostics.js?v=20260907-native-diagnostics-v1"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./elo-sw.js?v=20261017-ui-tenant-isolation-v1").catch(function () {});
+        navigator.serviceWorker.register("./elo-sw.js?v=cp176-marca-web-custodia-r1").catch(function () {});
       });
     }
   </script>

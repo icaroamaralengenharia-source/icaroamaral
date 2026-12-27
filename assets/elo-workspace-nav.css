@@ -1,0 +1,19 @@
+.elo-workspace-menu { display: none; }
+
+@media (max-width: 768px) {
+  .elo-core-actions.is-open .elo-workspace-menu {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.75rem;
+    font: inherit;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 0.5rem;
+  }
+
+  .elo-workspace-menu:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
