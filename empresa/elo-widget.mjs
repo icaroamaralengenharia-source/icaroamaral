@@ -1,127 +1,189 @@
-import { site, services, presentation, contact, whatsappUrl } from './config.mjs?v=20261226-10';
+import { site, whatsappUrl } from "./config.mjs?v=20261226-10";
+import {
+  PUBLIC_CHAT_PATH, VISITOR_ANSWER_LIMIT, VISITOR_HISTORY_LIMIT, VISITOR_MESSAGE_LIMIT, isVisitorHistory
+} from "./elo-conversa-contrato.mjs?v=cp176-core-hospedado-1";
 
-const widget = document.getElementById('eloWidget');
-const launcher = document.getElementById('eloLauncher');
-const panel = document.getElementById('eloPanel');
-const title = document.getElementById('eloTitle');
-const closeButton = document.getElementById('eloClose');
-const log = document.getElementById('eloMessages');
-const form = document.getElementById('eloForm');
-const input = document.getElementById('eloInput');
-const officeLink = document.getElementById('eloWhatsApp');
-
-const structure = services.find(service => service.id === 'estruturas');
-const architecture = services.find(service => service.id === 'arquitetura');
-const expertise = services.find(service => service.id === 'pericias');
+const widget = document.getElementById("eloWidget");
+const launcher = document.getElementById("eloLauncher");
+const panel = document.getElementById("eloPanel");
+const title = document.getElementById("eloTitle");
+const closeButton = document.getElementById("eloClose");
+const log = document.getElementById("eloMessages");
+const form = document.getElementById("eloForm");
+const input = document.getElementById("eloInput");
+const submit = form.querySelector('button[type="submit"]');
+const officeLink = document.getElementById("eloWhatsApp");
+const storageKey = "a91-elo-conversa-publica-v1";
 const topics = [
-  { id: 'fiscalizacao', label: 'Fiscalização e gestão', match: /fiscal|gestao|acompanh/, answer: [structure.activities[2], structure.activities[4]].join(' ') },
-  { id: 'estruturas', label: 'Recuperação estrutural', match: /estrutur|recupera|reforc|trinca|rachadur/, answer: structure.activities.slice(0, 2).join(' ') },
-  { id: 'execucao', label: 'Execução de obras', match: /execuc|executa|construcao|construir/, answer: structure.activities[3] },
-  { id: 'pericias', label: 'Perícias e laudos', match: /pericia|laudo|judicia|qualidade|conflito|vistoria/, answer: expertise.description },
-  { id: 'projetos', label: 'Projetos e complementares', match: /arquitet|eletric|hidrossanit|incendio|complementar|habite|regulariza|retrofit|projet|reform/, answer: architecture.description },
+  ["Fiscalização e gestão", /fiscal|gestao|acompanh/],
+  ["Recuperação estrutural", /estrutur|recupera|reforc|trinca|rachadur/],
+  ["Execução de obras", /execuc|executa|construcao|construir/],
+  ["Perícias e laudos", /pericia|laudo|judicia|qualidade|conflito|vistoria/],
+  ["Projetos e complementares", /arquitet|eletric|hidrossanit|incendio|complementar|habite|regulariza|retrofit|projet|reform/],
+  ["Proposta de serviços", /valor|preco|orcamento|custo|quanto|cobram/]
 ];
-const selectedTopics = new Set();
-const visitorMessages = [];
-const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const nextStep = 'Conte brevemente o que você precisa e em qual cidade será o atendimento. Posso incluir essas informações no seu contato com o escritório.';
+let sending = false;
+let history = loadHistory();
 
-function updateOfficeLink() {
-  const summary = ['Olá! Conversei com o ELO no site da ' + site.shortName + ' e gostaria de falar com o escritório.'];
-  if (selectedTopics.size) summary.push('', 'Interesse: ' + [...selectedTopics].join(', '));
-  if (visitorMessages.length) summary.push('', 'Minha solicitação:', ...visitorMessages.slice(-3).map(message => '- ' + message));
-  officeLink.href = whatsappUrl(summary.join('\n'));
+function loadHistory() {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(storageKey) || "[]");
+    return isVisitorHistory(value) ? value : [];
+  } catch {
+    return [];
+  }
 }
 
-function appendMessage(speaker, text) {
-  const message = document.createElement('div');
-  message.className = 'elo-message';
-  message.dataset.speaker = speaker;
-  const name = document.createElement('span');
-  name.className = 'elo-speaker';
-  name.textContent = speaker === 'visitor' ? 'Você' : 'ELO';
-  const copy = document.createElement('p');
+function saveHistory() {
+  try {
+    sessionStorage.setItem(storageKey, JSON.stringify(history));
+  } catch {
+    // The conversation remains available while this page is open.
+  }
+}
+
+function updateOfficeLink() {
+  const visitorMessages = history.filter(turn => turn.role === "user").map(turn => turn.content);
+  const normalized = visitorMessages.join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const requested = topics.filter(([, match]) => match.test(normalized)).map(([name]) => name);
+  const summary = ["Olá! Conversei com o ELO no site da " + site.shortName + " e gostaria de falar com o escritório."];
+  if (requested.length) summary.push("", "Interesse: " + requested.join(", "));
+  if (visitorMessages.length) summary.push("", "Minha solicitação:", ...visitorMessages.slice(-3).map(message => "- " + message));
+  officeLink.href = whatsappUrl(summary.join("\n"));
+}
+
+function appendMessage(role, text) {
+  const message = document.createElement("div");
+  message.className = "elo-message";
+  message.dataset.speaker = role === "user" ? "visitor" : "elo";
+  const name = document.createElement("span");
+  name.className = "elo-speaker";
+  name.textContent = role === "user" ? "Você" : "ELO";
+  const copy = document.createElement("p");
   copy.textContent = text;
   message.append(name, copy);
   log.append(message);
-  while (log.querySelectorAll('.elo-message').length > 40) log.querySelector('.elo-message').remove();
+  while (log.querySelectorAll(".elo-message").length > 40) log.querySelector(".elo-message").remove();
   requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+  return message;
 }
 
-function answerFor(text) {
-  const normalized = normalize(text);
-  if (/atendem|atende[mr]?\b|regiao|todo o brasil|onde fica|onde voces|localiza|area de atendimento/.test(normalized)) {
-    return presentation.serviceArea + '. Informe a cidade e o serviço de que precisa para o escritório avaliar sua solicitação.';
-  }
-  if (/valor|preco|orcamento|custo|quanto|cobram/.test(normalized)) {
-    selectedTopics.add('Proposta de serviços');
-    return 'Para preparar uma proposta, o escritório precisa conhecer o serviço, o local e o escopo. ' + nextStep;
-  }
-  if (/e-?mail/.test(normalized)) return 'O e-mail do escritório é ' + contact.email + '. Você também pode usar “Falar com o escritório” para continuar pelo WhatsApp.';
-  if (/whats|telefone|contato|humano|pessoa|atendente|falar com|conversar com/.test(normalized)) {
-    return 'Use “Falar com o escritório” abaixo para continuar no WhatsApp da ' + site.shortName + '. Sua solicitação será preenchida para você revisar e enviar.';
-  }
-  if (/horario|sabado|domingo|aberto|disponibilidade/.test(normalized)) {
-    return 'Para confirmar a disponibilidade de atendimento, use “Falar com o escritório” e converse diretamente com a ' + site.shortName + '.';
-  }
-  if (/quem e|quem voce|voce e|inteligencia artificial|\bia\b|robo/.test(normalized)) {
-    return 'Sou o ELO, assistente virtual da ' + site.shortName + '. Minhas respostas aqui são baseadas nas informações e dúvidas frequentes do escritório. Posso apresentar os serviços e ajudar a encaminhar sua solicitação.';
-  }
-  const matched = topics.filter(topic => topic.match.test(normalized));
-  if (matched.length) {
-    matched.forEach(topic => selectedTopics.add(topic.label));
-    return matched.slice(0, 2).map(topic => topic.answer).join('\n\n') + '\n\n' + nextStep;
-  }
-  if (/^(oi|ola|bom dia|boa tarde|boa noite|tudo bem)[!?.\s]*$/.test(normalized)) {
-    return 'Olá! Posso ajudar com os serviços da ' + site.shortName + '. Conte o que você precisa e em qual cidade será o atendimento.';
-  }
-  if (/obrigad|valeu|agradec/.test(normalized)) return 'Por nada! Se quiser continuar com o escritório, o botão do WhatsApp está logo abaixo.';
-  return 'Seu relato foi incluído no resumo para o escritório. Você pode acrescentar o serviço, a cidade e outros detalhes nesta conversa. Para avaliar a solicitação e esclarecer dúvidas específicas, a equipe da ' + site.shortName + ' continua o atendimento pelo botão “Falar com o escritório”.';
-}
-
-function sendMessage(text) {
-  const message = text.trim().slice(0, 600).toWellFormed();
-  if (!message) return;
-  visitorMessages.push(message);
-  if (visitorMessages.length > 8) visitorMessages.shift();
-  appendMessage('visitor', message);
-  appendMessage('elo', answerFor(message));
+function renderConversation() {
+  log.replaceChildren();
+  appendMessage("assistant", "Olá! Sou o ELO da " + site.shortName + ". Como posso ajudar?");
+  history.forEach(turn => appendMessage(turn.role, turn.content));
   updateOfficeLink();
 }
 
+async function waitForConversationHost(status) {
+  const health = new URL("/api/health", PUBLIC_CHAT_PATH);
+  const until = performance.now() + 90000;
+  while (performance.now() < until) {
+    const remaining = Math.ceil(until - performance.now());
+    try {
+      const response = await fetch(health, {
+        credentials: "omit", cache: "no-store", redirect: "error",
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(Math.min(remaining, 12000))
+      });
+      if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
+        const readiness = await response.json();
+        if (readiness.ok === true && readiness.service === "elo-visitante") return;
+      }
+    } catch {
+      // A hospedagem pode estar ligando o serviço após um período sem uso.
+    }
+    status.textContent = "Aguardando o ELO iniciar…";
+    await new Promise(resolve => setTimeout(resolve, 2200));
+  }
+  throw new Error("O serviço de conversa ainda está iniciando.");
+}
+
+async function sendMessage() {
+  if (sending) return;
+  const message = input.value.trim().slice(0, VISITOR_MESSAGE_LIMIT).toWellFormed();
+  if (!message) return;
+  sending = true;
+  form.setAttribute("aria-busy", "true");
+  submit.disabled = true;
+  input.readOnly = true;
+  input.value = "";
+  const visitor = appendMessage("user", message);
+  const pending = appendMessage("assistant", "Respondendo…");
+  pending.querySelector("p").setAttribute("role", "status");
+  try {
+    const status = pending.querySelector("p");
+    await waitForConversationHost(status);
+    status.textContent = "Respondendo…";
+    const response = await fetch(PUBLIC_CHAT_PATH, {
+      method: "POST",
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(45000),
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ message, history })
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const result = await response.json();
+    if (result.ok !== true || typeof result.answer !== "string" || !result.answer.trim() ||
+        result.answer.length > VISITOR_ANSWER_LIMIT) throw new Error("Resposta inválida.");
+    pending.querySelector("p").textContent = result.answer;
+    pending.querySelector("p").removeAttribute("role");
+    history = [...history, { role: "user", content: message }, { role: "assistant", content: result.answer }]
+      .slice(-VISITOR_HISTORY_LIMIT);
+    saveHistory();
+    updateOfficeLink();
+  } catch {
+    visitor.remove();
+    pending.querySelector("p").textContent = "O ELO está indisponível agora. Sua mensagem ficou no campo para tentar de novo.";
+    input.value = message;
+  } finally {
+    sending = false;
+    form.removeAttribute("aria-busy");
+    submit.disabled = false;
+    input.readOnly = false;
+    if (!panel.hidden) input.focus({ preventScroll: true });
+    requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+  }
+}
+
 function openPanel() {
-  if (document.querySelector('dialog[open]')) return;
+  if (document.querySelector("dialog[open]")) return;
   panel.hidden = false;
-  widget.classList.add('is-open');
-  launcher.setAttribute('aria-expanded', 'true');
+  widget.classList.add("is-open");
+  launcher.setAttribute("aria-expanded", "true");
   title.focus({ preventScroll: true });
 }
 
 function closePanel(restoreFocus = true) {
   if (panel.hidden) return;
   panel.hidden = true;
-  widget.classList.remove('is-open');
-  launcher.setAttribute('aria-expanded', 'false');
+  widget.classList.remove("is-open");
+  launcher.setAttribute("aria-expanded", "false");
   if (restoreFocus) launcher.focus({ preventScroll: true });
 }
 
-launcher.addEventListener('click', () => panel.hidden ? openPanel() : closePanel());
-closeButton.addEventListener('click', () => closePanel());
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !panel.hidden && !document.querySelector('dialog[open]')) {
+launcher.addEventListener("click", () => panel.hidden ? openPanel() : closePanel());
+closeButton.addEventListener("click", () => closePanel());
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !panel.hidden && !document.querySelector("dialog[open]")) {
     event.preventDefault();
     closePanel();
   }
 });
-for (const dialog of document.querySelectorAll('.mar-dialog')) {
-  new MutationObserver(() => { if (dialog.open) closePanel(false); }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+for (const dialog of document.querySelectorAll(".mar-dialog")) {
+  new MutationObserver(() => { if (dialog.open) closePanel(false); }).observe(dialog, { attributes: true, attributeFilter: ["open"] });
 }
-form.addEventListener('submit', event => {
+form.addEventListener("submit", event => {
   event.preventDefault();
-  sendMessage(input.value);
-  input.value = '';
-  input.focus({ preventScroll: true });
+  void sendMessage();
+});
+window.addEventListener("pageshow", event => {
+  if (!event.persisted || sending) return;
+  history = loadHistory();
+  renderConversation();
 });
 
-appendMessage('elo', 'Olá! Sou o ELO, assistente virtual da ' + site.shortName + '. Posso apresentar nossos serviços e ajudar a encaminhar sua solicitação ao escritório. Como posso ajudar?');
-updateOfficeLink();
+renderConversation();
 widget.hidden = false;
