@@ -80,12 +80,12 @@ const markup = `<!doctype html>
   <link rel="stylesheet" href="${asset('./fonts/' + (isHome ? 'fonts.css' : 'optimized.css'))}">
   <link rel="stylesheet" href="${asset('./styles.css')}?v=20261226-5">
   <link rel="stylesheet" href="${asset('./business-card.css')}?v=20261226-8">
-  <link rel="stylesheet" href="${asset('./elo-widget.css')}?v=20261226-11">
+  <link rel="stylesheet" href="${asset('./elo-widget.css')}?v=cp176-mobile-fullscreen-1">
   <link rel="stylesheet" href="${asset('./email-contact.css')}?v=20261226-10">
   ${!isHome ? `<link rel="stylesheet" href="${asset('./seo.css')}?v=20261226-11">` : ''}${!page ? `
   <link rel="stylesheet" href="${asset('./portfolio.css')}?v=portfolio-a91-1">` : ''}
   <script type="module" src="${asset('./app.mjs')}?v=20261226-10"></script>
-  <script type="module" src="${asset('./elo-widget.mjs')}?v=cp176-mobile-focus-1"></script>
+  <script type="module" src="${asset('./elo-widget.mjs')}?v=cp176-mobile-fullscreen-1"></script>
   <script type="module" src="${asset('./email-contact.mjs')}?v=20261226-10"></script>
   ${meta.jsonld ? `<script type="application/ld+json">${JSON.stringify(meta.jsonld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>

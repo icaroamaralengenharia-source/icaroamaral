@@ -99,7 +99,34 @@
   .mar-page .elo-launcher .elo-avatar { width: 48px; height: 48px; }
   .mar-page .elo-launcher-hint { display: none; }
   .mar-page .elo-widget.is-open .elo-launcher { visibility: hidden; pointer-events: none; }
-  .mar-page .elo-panel { right: 12px; bottom: calc(var(--elo-viewport-inset) + var(--elo-bottom-clearance)); left: 12px; width: auto; max-width: none; height: min(620px, calc(var(--mar-viewport-height, 100dvh) - var(--elo-bottom-clearance) - 12px)); max-height: calc(var(--mar-viewport-height, 100dvh) - var(--elo-bottom-clearance) - 12px); }
+}
+@media (max-width: 899px), (max-height: 599px) and (hover: none) and (pointer: coarse) {
+  html.elo-fullscreen-open, body.mar-page.elo-fullscreen-open { overflow: hidden; overscroll-behavior: none; }
+  .mar-page.elo-fullscreen-open .mar-site-content { overflow-y: hidden; }
+  .mar-page.elo-fullscreen-open .contact-shortcuts { visibility: hidden; pointer-events: none; }
+  .mar-page .elo-widget.is-open { z-index: 101; }
+  .mar-page .elo-widget.is-open .elo-launcher { visibility: hidden; pointer-events: none; }
+  .mar-page .elo-panel {
+    top: var(--mar-viewport-top, 0px);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: var(--mar-viewport-height, 100dvh);
+    max-height: var(--mar-viewport-height, 100dvh);
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .mar-page .elo-header {
+    padding: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 12px max(14px, env(safe-area-inset-left, 0px));
+    border-radius: 0;
+  }
+  .mar-page .elo-messages { flex-basis: 0; min-height: 0; padding-right: max(14px, env(safe-area-inset-right, 0px)); padding-left: max(14px, env(safe-area-inset-left, 0px)); }
+  .mar-page .elo-form { padding-right: max(14px, env(safe-area-inset-right, 0px)); padding-left: max(14px, env(safe-area-inset-left, 0px)); }
+  .mar-page .elo-footer { padding-right: max(14px, env(safe-area-inset-right, 0px)); padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); padding-left: max(14px, env(safe-area-inset-left, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .mar-page .elo-launcher, .mar-page .elo-launcher-hint { transition: none; }

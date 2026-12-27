@@ -13,6 +13,9 @@ const form = document.getElementById("eloForm");
 const input = document.getElementById("eloInput");
 const submit = form.querySelector('button[type="submit"]');
 const officeLink = document.getElementById("eloWhatsApp");
+const fullscreenLayout = window.matchMedia("(max-width: 899px), (max-height: 599px) and (hover: none) and (pointer: coarse)");
+const background = [...document.querySelectorAll(".mar-site-content, .contact-shortcuts")];
+let backgroundInert = null;
 const storageKey = "a91-elo-conversa-publica-v1";
 const topics = [
   ["Fiscalização e gestão", /fiscal|gestao|acompanh/],
@@ -151,11 +154,27 @@ async function sendMessage() {
   }
 }
 
+function syncPanelMode() {
+  const fullscreen = !panel.hidden && fullscreenLayout.matches;
+  document.documentElement.classList.toggle("elo-fullscreen-open", fullscreen);
+  document.body.classList.toggle("elo-fullscreen-open", fullscreen);
+  if (fullscreen) {
+    panel.setAttribute("aria-modal", "true");
+    if (!backgroundInert) backgroundInert = background.map(element => [element, element.inert]);
+    background.forEach(element => { element.inert = true; });
+  } else {
+    panel.removeAttribute("aria-modal");
+    backgroundInert?.forEach(([element, wasInert]) => { element.inert = wasInert; });
+    backgroundInert = null;
+  }
+}
+
 function openPanel() {
   if (document.querySelector("dialog[open]")) return;
   panel.hidden = false;
   widget.classList.add("is-open");
   launcher.setAttribute("aria-expanded", "true");
+  syncPanelMode();
   title.focus({ preventScroll: true });
 }
 
@@ -164,11 +183,27 @@ function closePanel(restoreFocus = true) {
   panel.hidden = true;
   widget.classList.remove("is-open");
   launcher.setAttribute("aria-expanded", "false");
+  syncPanelMode();
   if (restoreFocus) launcher.focus({ preventScroll: true });
 }
 
 launcher.addEventListener("click", () => panel.hidden ? openPanel() : closePanel());
 closeButton.addEventListener("click", () => closePanel());
+fullscreenLayout.addEventListener("change", syncPanelMode);
+panel.addEventListener("keydown", event => {
+  if (event.key !== "Tab" || !fullscreenLayout.matches || panel.hidden) return;
+  const focusable = [...panel.querySelectorAll('button, a[href], input, [tabindex="0"]')]
+    .filter(element => !element.disabled && element.getClientRects().length);
+  const first = focusable[0];
+  const last = focusable.at(-1);
+  if (event.shiftKey && (document.activeElement === first || !focusable.includes(document.activeElement))) {
+    event.preventDefault();
+    last?.focus({ preventScroll: true });
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first?.focus({ preventScroll: true });
+  }
+});
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !panel.hidden && !document.querySelector("dialog[open]")) {
     event.preventDefault();
