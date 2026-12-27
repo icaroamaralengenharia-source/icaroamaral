@@ -113,10 +113,10 @@ export const servicePages = [
   },
   {
     slug: 'fiscalizacao-de-obras',
-    title: 'Fiscalização de obras em Vitória da Conquista | A91',
-    description: 'Fiscalização, gestão e acompanhamento técnico de obras em Vitória da Conquista e região. Conheça o escopo da A91 e solicite uma proposta.',
+    title: 'Fiscalização e gestão de obras em Vitória da Conquista | A91',
+    description: 'Fiscalização, acompanhamento e gestão de obras, com controle físico-financeiro em Vitória da Conquista e região. Conheça o serviço da A91 e solicite uma proposta.',
     h1: 'Fiscalização de obras em ' + region,
-    lead: 'Acompanhamento técnico para organizar informações da obra, verificar serviços e apoiar o controle de etapas, prazos e qualidade. A frequência das visitas e a forma de acompanhamento são definidas na contratação. ' + nationalCoverage,
+    lead: 'Fiscalização e acompanhamento de obras para verificar serviços e organizar informações sobre etapas, prazos e qualidade. A gestão e o controle físico-financeiro relacionam o avanço dos serviços aos valores previstos e realizados, conforme os registros e o escopo contratado. ' + nationalCoverage,
     sections: [
       {
         heading: 'Acompanhamento com objetivos claros',
@@ -128,6 +128,11 @@ export const servicePages = [
         items: ['Visitas técnicas e registros das etapas acompanhadas.', 'Verificação dos serviços em relação aos projetos e critérios previstos no escopo.', 'Acompanhamento de cronograma, pendências e informações de qualidade.', 'Gestão e acompanhamento de etapas, prazos e custos contratados.'],
       },
       {
+        heading: 'Gestão e controle físico-financeiro da obra',
+        paragraphs: ['O acompanhamento físico-financeiro compara o andamento das etapas com o orçamento e o cronograma definidos para a obra. Os registros permitem apresentar o que estava previsto, o que foi executado e os valores associados aos serviços acompanhados.', 'O trabalho depende dos projetos, do orçamento de referência, dos contratos e das informações atualizadas da obra. A proposta define como serão organizadas as medições, os registros de serviços, os pagamentos informados e as alterações de escopo.'],
+        items: ['Comparação entre avanço físico previsto e realizado nas etapas acompanhadas.', 'Organização das medições e dos valores correspondentes aos serviços registrados.', 'Acompanhamento dos custos e pagamentos informados em relação ao planejamento contratado.', 'Registro de diferenças, pendências e alterações para apoiar as decisões sobre a obra.'],
+      },
+      {
         heading: 'Registros e entregas',
         paragraphs: ['Relatórios de visita, registros fotográficos, listas de pendências e informações de acompanhamento podem integrar a proposta. Informe a cidade, a fase da obra e os serviços em andamento para definir o formato de atendimento.'],
       },
@@ -137,6 +142,8 @@ export const servicePages = [
       { question: 'Fiscalização e execução são o mesmo serviço?', answer: 'São atividades distintas. A proposta identifica o que será executado ou fiscalizado e as responsabilidades de cada contratação.' },
       { question: 'Posso contratar acompanhamento para uma obra já iniciada?', answer: 'A solicitação pode ser avaliada conforme a etapa atual, os documentos disponíveis e as condições de acesso à obra.' },
       { question: 'O acompanhamento inclui relatórios?', answer: 'Os tipos de registro, sua frequência e o conteúdo são definidos na contratação, conforme os objetivos do acompanhamento.' },
+      { question: 'O que significa comparar o previsto com o realizado?', answer: 'É relacionar as etapas e os valores planejados com o avanço e os custos registrados na obra. A comparação depende de uma referência de orçamento e cronograma e das informações disponíveis no período acompanhado.' },
+      { question: 'Quais informações e qual frequência são necessárias para o controle físico-financeiro?', answer: 'Projetos, orçamento, cronograma, contratos, medições e registros de serviços e pagamentos ajudam a organizar o acompanhamento. A periodicidade das visitas, das atualizações e dos relatórios é definida na proposta, conforme a obra e o fluxo de informações combinado.' },
     ],
     sources: [],
     relatedServices: ['recuperacao-de-estruturas', 'projetos-arquitetonicos'],
@@ -200,6 +207,36 @@ export const servicePages = [
     ],
     sources: [],
     relatedServices: ['projetos-arquitetonicos', 'execucao-de-obras-e-construcao', 'fiscalizacao-de-obras'],
+  },
+  {
+    slug: 'projetos-estruturais',
+    title: 'Projetos estruturais em Vitória da Conquista | A91',
+    description: 'Projetos estruturais em Vitória da Conquista e região, com desenhos, detalhamento e compatibilização conforme a contratação. Converse com a A91 sobre sua obra.',
+    h1: 'Projetos estruturais em ' + region,
+    lead: 'A A91 desenvolve projetos estruturais para obras, ampliações e intervenções. O trabalho parte do uso da edificação, das informações disponíveis e dos projetos envolvidos para definir as etapas de estudo, dimensionamento e detalhamento contratadas. ' + nationalCoverage,
+    sections: [
+      {
+        heading: 'Informações para iniciar o projeto',
+        paragraphs: ['Apresente a localização da obra, o uso previsto, o projeto arquitetônico e as informações que possui sobre o terreno ou a edificação existente. Esses elementos permitem discutir as necessidades do projeto e os levantamentos ou investigações que precisam integrar o escopo.', 'Em ampliações e intervenções, os documentos e as condições da estrutura existente precisam ser considerados para definir o trabalho. A proposta informa os dados de entrada necessários, as etapas do projeto e as responsabilidades pela obtenção das informações.'],
+      },
+      {
+        heading: 'Etapas e entregáveis do projeto estrutural',
+        paragraphs: ['A contratação identifica quais estudos, desenhos e documentos serão desenvolvidos para a obra. As entregas são organizadas conforme a fase do projeto e os elementos estruturais incluídos.'],
+        items: ['Definição da configuração estrutural a partir das informações e dos requisitos do projeto.', 'Dimensionamento e detalhamento dos elementos estruturais previstos na contratação.', 'Desenhos, memoriais e especificações correspondentes às etapas contratadas.', 'Revisões e esclarecimentos técnicos dentro do escopo e das etapas combinadas.'],
+      },
+      {
+        heading: 'Compatibilização com arquitetura e instalações',
+        paragraphs: ['A compatibilização considera as interfaces entre a estrutura, a arquitetura e os projetos complementares disponíveis. Níveis, aberturas e interferências identificadas no desenvolvimento são tratados entre as disciplinas incluídas no trabalho.', 'Projeto, execução e fiscalização podem corresponder a contratações diferentes. Informe se precisa apenas do projeto estrutural ou também de execução ou acompanhamento da obra para que a proposta esclareça as entregas e as responsabilidades.'],
+      },
+    ],
+    faqs: [
+      { question: 'O que devo enviar para solicitar um projeto estrutural?', answer: 'Informe a cidade, o tipo e o uso da edificação e o que pretende construir ou modificar. Envie o projeto arquitetônico e os documentos do terreno ou da estrutura existente que tiver disponíveis para a A91 avaliar as etapas necessárias.' },
+      { question: 'O projeto estrutural já inclui a execução da obra?', answer: 'A proposta identifica as etapas contratadas. Projeto estrutural, execução e fiscalização podem ser serviços distintos, com entregáveis e responsabilidades próprios.' },
+      { question: 'O projeto pode ser compatibilizado com arquitetura e projetos complementares?', answer: 'Sim. A proposta define as disciplinas envolvidas, as informações que precisam estar disponíveis e as etapas de compatibilização incluídas no serviço.' },
+      { question: 'É possível contratar um projeto para ampliar uma edificação existente?', answer: 'A solicitação pode ser avaliada a partir do objetivo da ampliação, dos documentos disponíveis e das condições da edificação. O levantamento e as investigações necessários devem ser definidos antes de estabelecer o escopo do projeto.' },
+    ],
+    sources: [],
+    relatedServices: ['projetos-arquitetonicos', 'recuperacao-de-estruturas', 'fiscalizacao-de-obras'],
   },
 ];
 
