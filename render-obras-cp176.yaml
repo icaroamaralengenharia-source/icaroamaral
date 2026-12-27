@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: elo-obras-oficial-cp176
+    runtime: node
+    plan: free
+    region: oregon
+    branch: codex/elo-obras-oficial-cp176
+    rootDir: backend/workspace
+    autoDeployTrigger: "off"
+    buildCommand: node --check servidor.mjs
+    startCommand: node servidor.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.16.0
