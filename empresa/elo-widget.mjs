@@ -16,6 +16,10 @@ const officeLink = document.getElementById("eloWhatsApp");
 const fullscreenLayout = window.matchMedia("(max-width: 899px), (max-height: 599px) and (hover: none) and (pointer: coarse)");
 const background = [...document.querySelectorAll(".mar-site-content, .contact-shortcuts")];
 let backgroundInert = null;
+const panelHistoryKey = "a91EloPanel";
+let panelHistoryActive = false;
+let pendingHistoryClose = false;
+let reopenAfterHistory = false;
 const storageKey = "a91-elo-conversa-publica-v1";
 const topics = [
   ["Fiscalização e gestão", /fiscal|gestao|acompanh/],
@@ -169,27 +173,78 @@ function syncPanelMode() {
   }
 }
 
-function openPanel() {
+function isPanelHistory(state = window.history.state) {
+  return state?.[panelHistoryKey]?.version === 1 && state[panelHistoryKey].url === window.location.href;
+}
+
+function enterPanelHistory() {
+  if (isPanelHistory()) {
+    panelHistoryActive = true;
+    return;
+  }
+  if (!fullscreenLayout.matches || pendingHistoryClose) return;
+  const state = window.history.state;
+  const previous = state && typeof state === "object" && !Array.isArray(state) ? state : {};
+  try {
+    window.history.pushState({ ...previous, [panelHistoryKey]: { version: 1, url: window.location.href } }, "", window.location.href);
+    panelHistoryActive = true;
+  } catch {
+    // The conversation still works if the browser cannot add a history entry.
+  }
+}
+
+function syncPanelHistory(state) {
+  const reopen = reopenAfterHistory;
+  const wasActive = panelHistoryActive;
+  pendingHistoryClose = false;
+  reopenAfterHistory = false;
+  panelHistoryActive = isPanelHistory(state);
+  if (panelHistoryActive) openPanel(false);
+  else if (wasActive) closePanel(true, false);
+  if (reopen) openPanel();
+}
+
+function openPanel(updateHistory = true) {
   if (document.querySelector("dialog[open]")) return;
+  if (pendingHistoryClose) {
+    reopenAfterHistory = true;
+    return;
+  }
+  if (!panel.hidden) {
+    if (updateHistory) enterPanelHistory();
+    return;
+  }
   panel.hidden = false;
   widget.classList.add("is-open");
   launcher.setAttribute("aria-expanded", "true");
   syncPanelMode();
+  if (updateHistory) enterPanelHistory();
   title.focus({ preventScroll: true });
 }
 
-function closePanel(restoreFocus = true) {
+function closePanel(restoreFocus = true, updateHistory = true) {
   if (panel.hidden) return;
   panel.hidden = true;
   widget.classList.remove("is-open");
   launcher.setAttribute("aria-expanded", "false");
   syncPanelMode();
   if (restoreFocus) launcher.focus({ preventScroll: true });
+  if (updateHistory) {
+    reopenAfterHistory = false;
+    if (isPanelHistory() && !pendingHistoryClose) {
+      pendingHistoryClose = true;
+      window.history.back();
+    } else panelHistoryActive = false;
+  }
 }
 
 launcher.addEventListener("click", () => panel.hidden ? openPanel() : closePanel());
 closeButton.addEventListener("click", () => closePanel());
-fullscreenLayout.addEventListener("change", syncPanelMode);
+fullscreenLayout.addEventListener("change", () => {
+  syncPanelMode();
+  if (!panel.hidden) enterPanelHistory();
+});
+window.addEventListener("popstate", event => syncPanelHistory(event.state));
 panel.addEventListener("keydown", event => {
   if (event.key !== "Tab" || !fullscreenLayout.matches || panel.hidden) return;
   const focusable = [...panel.querySelectorAll('button, a[href], input, [tabindex="0"]')]
@@ -218,10 +273,13 @@ form.addEventListener("submit", event => {
   void sendMessage();
 });
 window.addEventListener("pageshow", event => {
-  if (!event.persisted || sending) return;
+  if (!event.persisted) return;
+  syncPanelHistory(window.history.state);
+  if (sending) return;
   history = loadHistory();
   renderConversation();
 });
 
 renderConversation();
 widget.hidden = false;
+syncPanelHistory(window.history.state);

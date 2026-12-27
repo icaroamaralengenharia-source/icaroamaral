@@ -85,7 +85,7 @@ const markup = `<!doctype html>
   ${!isHome ? `<link rel="stylesheet" href="${asset('./seo.css')}?v=20261226-11">` : ''}${!page ? `
   <link rel="stylesheet" href="${asset('./portfolio.css')}?v=portfolio-a91-1">` : ''}
   <script type="module" src="${asset('./app.mjs')}?v=20261226-10"></script>
-  <script type="module" src="${asset('./elo-widget.mjs')}?v=cp176-mobile-fullscreen-1"></script>
+  <script type="module" src="${asset('./elo-widget.mjs')}?v=cp176-mobile-back-1"></script>
   <script type="module" src="${asset('./email-contact.mjs')}?v=20261226-10"></script>
   ${meta.jsonld ? `<script type="application/ld+json">${JSON.stringify(meta.jsonld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
