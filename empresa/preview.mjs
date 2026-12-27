@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site } from './config.mjs';
 import { seoPages } from './seo-render.mjs';
+import { storePages } from './store-render.mjs';
 
 // Prévia somente da rota MAR; não substitui o servidor do restante do site.
 const root = fileURLToPath(new URL('./', import.meta.url));
@@ -13,6 +14,7 @@ const port = Number(process.env.MAR_PORT || 5501);
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
 const generatedPages = new Set(seoPages.map(page => page.path));
 const generatedDirectories = new Set(seoPages.map(page => page.path.replace(/index\.html$/, '')));
+const storeRoutes = new Map(storePages.map(page => [new URL(page.url).pathname, path.relative(publicRoot, path.resolve(root, page.path))]));
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
@@ -22,6 +24,13 @@ const server = http.createServer(async (req, res) => {
       ['/assets/site-access-gate.js', 'assets/site-access-gate.js'],
       ['/assets/site-access-gate.css', 'assets/site-access-gate.css'],
     ]);
+    for (const [pathname, filename] of storeRoutes) {
+      if (url.pathname === pathname.replace(/\/$/, '')) {
+        res.writeHead(308, { Location: pathname + url.search }); return res.end();
+      }
+      standalone.set(pathname, filename);
+      standalone.set(pathname + 'index.html', filename);
+    }
     if (standalone.has(url.pathname)) {
       const file = path.join(publicRoot, standalone.get(url.pathname));
       res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
@@ -37,7 +46,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (generatedDirectories.has(relative)) relative += 'index.html';
     const file = path.resolve(root, relative);
-    const publicFile = ['index.html', 'app.mjs', 'config.mjs', 'styles.css', 'business-card.css', 'elo-widget.mjs', 'elo-widget.css', 'email-contact.mjs', 'email-contact.css', 'seo.css', 'favicon.svg'].includes(relative) || generatedPages.has(relative) || relative.startsWith('assets/') || relative.startsWith('fonts/');
+    const publicFile = ['index.html', 'app.mjs', 'config.mjs', 'styles.css', 'business-card.css', 'portfolio.css', 'elo-widget.mjs', 'elo-widget.css', 'elo-conversa-contrato.mjs', 'email-contact.mjs', 'email-contact.css', 'seo.css', 'store.css', 'store.mjs', 'favicon.svg'].includes(relative) || generatedPages.has(relative) || relative.startsWith('assets/') || relative.startsWith('fonts/');
     if (!publicFile || !file.startsWith(root) || !(await stat(file)).isFile()) { res.writeHead(404); return res.end('Arquivo não encontrado'); }
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.end(await readFile(file));

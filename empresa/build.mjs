@@ -1,8 +1,10 @@
-import { writeFile, mkdir } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { site, contact, images, portfolio, services, presentation, paths, publicUrl, whatsappUrl, emailUrl } from './config.mjs';
 import { renderEmailContact } from './email-markup.mjs';
 import { companyMeta, companyIntro, companySections, seoPages } from './seo-render.mjs';
+import { storePages } from './store-render.mjs';
+import { storePath, projects, exchangeReference } from './store-catalog.mjs';
 
 const root = new URL('./', import.meta.url);
 const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
@@ -16,7 +18,7 @@ const icon = (type) => {
   };
   return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[type]}</svg>`;
 };
-function renderPage(isHome, page = null) {
+export function renderPage(isHome, page = null) {
 const assetBase = page?.assetBase || (isHome ? './' + site.route : './');
 const meta = page || (isHome ? { title: site.title, description: site.description, url: publicUrl } : companyMeta);
 const asset = relative => assetBase + relative.replace(/^\.\//, '');
@@ -40,7 +42,17 @@ const cards = services.map(service => `<article class="service-card ${service.im
 </article>`).join('\n');
 const galleryData = services.map(service => `<template id="gallery-${service.id}">${service.gallery.map(key => `<figure>${image(key, 'gallery')}<figcaption>${escape(images[key].caption)}</figcaption></figure>`).join('')}</template>`).join('\n');
 const referenceData = presentation.samples.map(sample => `<figure><div class="reference-image">${image(sample.image, 'reference')}</div><figcaption><strong>${escape(images[sample.image].caption)}</strong><span>${escape(sample.kind)}</span></figcaption></figure>`).join('');
-const portfolioLink = isHome ? paths.company + '#projetos' : '#projetos';
+const priceBRL = amount => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(amount);
+const priceOther = amount => '≈ ' + new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(amount / exchangeReference.brlPerUsd) + ' · ≈ ' + new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 5 }).format(amount / exchangeReference.brlPerBtc) + ' BTC';
+const storeHome = `
+    <section class="shop-home-feature" aria-labelledby="shopEntryTitle">
+      <div class="shop-home-copy"><span class="shop-eyebrow">Coleção A91 · Projetos à venda</span><h2 id="shopEntryTitle">Escolha a fachada.<br>Vamos projetar o seu próximo passo.</h2><p>Arquitetônico, estrutural, elétrico e hidrossanitário em um pacote desenvolvido para o seu terreno.</p><p class="shop-home-from">Modelos a partir de <strong>${escape(priceBRL(2490))}</strong></p><div class="shop-home-actions"><a class="shop-button-primary" href="${escape(storePath)}">Escolher meu projeto <span aria-hidden="true">↗</span></a><a class="shop-home-secondary" href="#servicos">Serviços do escritório</a></div><p class="shop-home-note">Valor do projeto, sem construção. Escopo e adaptações confirmados antes da contratação.</p></div>
+      <a class="shop-home-image" href="${escape(storePath + 'residencia-esquina/')}"><img src="${escape(asset('./assets/portfolio-residencia-de-esquina.webp'))}" width="1596" height="985" alt="Residência Esquina: fachada contemporânea com pedra, madeira e vidro, disponível para contratação do pacote A91" decoding="async" fetchpriority="high"><span class="shop-home-image-caption">Residência Esquina <span aria-hidden="true">↗</span></span></a>
+    </section>
+    <section class="shop-home-picks" aria-labelledby="shopPicksTitle"><div class="shop-section-heading"><h2 id="shopPicksTitle">Três formas de começar</h2><a href="${escape(storePath)}">Ver os 11 modelos <span aria-hidden="true">↗</span></a></div><div class="shop-home-picks-grid">${['casa-compacta', 'residencia-jardim', 'residencia-esquina'].map(slug => {
+      const product = projects.find(item => item.slug === slug); const preview = product.previewImages[0];
+      return `<a class="shop-home-pick" href="${escape(storePath + slug + '/')}"><img src="${escape(asset(preview.src))}" srcset="${escape(asset(preview.thumbnail.src))} 720w, ${escape(asset(preview.src))} ${preview.width}w" sizes="(min-width: 900px) 420px, calc(100vw - 48px)" width="${preview.width}" height="${preview.height}" alt="${escape(preview.alt)}" loading="lazy" decoding="async"><div><p class="shop-eyebrow">Pacote completo · ${escape(product.code)}</p><h3>${escape(product.title)}</h3><p class="shop-home-pick-price">A partir de <strong>${escape(priceBRL(product.price.amount))}</strong><small>${escape(priceOther(product.price.amount))}</small></p></div></a>`;
+    }).join('')}</div><p class="shop-home-note">Equivalências indicativas de 27/12/2026. <a href="${escape(storePath)}#cotacoes">Ver cotações e condições</a>. Projetos e imagens protegidos por direitos autorais da A91.</p></section>`;
 const portfolioMarkup = !page && !isHome ? `
     <section id="projetos" class="seo-section project-portfolio" aria-labelledby="portfolioTitle">
       <h2 id="portfolioTitle">Projetos</h2>
@@ -63,7 +75,7 @@ const markup = `<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
   <title>${escape(meta.title)}</title>
-  <meta name="description" content="${escape(meta.description)}">
+  <meta name="description" content="${escape(meta.description)}">${page?.noindex ? '\n  <meta name="robots" content="noindex, follow">' : ''}
   <link rel="canonical" href="${escape(meta.url)}">
   <meta property="og:type" content="${page?.article ? 'article' : 'website'}">
   <meta property="og:locale" content="pt_BR">
@@ -71,8 +83,8 @@ const markup = `<!doctype html>
   <meta property="og:title" content="${escape(meta.title)}">
   <meta property="og:description" content="${escape(meta.description)}">
   <meta property="og:url" content="${escape(meta.url)}">
-  <meta property="og:image" content="${escape(new URL(paths.company + images.architecture.src.replace(/^\.\//, ''), site.origin).href)}">
-  <meta property="og:image:alt" content="${escape(images.architecture.alt)}">
+  <meta property="og:image" content="${escape(page?.ogImage || new URL(paths.company + images.architecture.src.replace(/^\.\//, ''), site.origin).href)}">
+  <meta property="og:image:alt" content="${escape(page?.ogImageAlt || images.architecture.alt)}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="${asset('./favicon.svg')}?v=20261226-10" type="image/svg+xml">
   <link rel="preload" href="${asset('./fonts/inter-300.' + fontExtension)}" as="font" type="font/${fontExtension}" crossorigin>
@@ -81,26 +93,27 @@ const markup = `<!doctype html>
   <link rel="stylesheet" href="${asset('./styles.css')}?v=20261226-5">
   <link rel="stylesheet" href="${asset('./business-card.css')}?v=20261226-8">
   <link rel="stylesheet" href="${asset('./elo-widget.css')}?v=cp176-mobile-fullscreen-1">
-  <link rel="stylesheet" href="${asset('./email-contact.css')}?v=20261226-10">
+  <link rel="stylesheet" href="${asset('./email-contact.css')}?v=20261226-10">${!page || page.shop ? `\n  <link rel="stylesheet" href="${asset('./store.css')}?v=a91-store-launch-1">` : ''}
   ${!isHome ? `<link rel="stylesheet" href="${asset('./seo.css')}?v=20261226-11">` : ''}${!page ? `
   <link rel="stylesheet" href="${asset('./portfolio.css')}?v=portfolio-a91-1">` : ''}
   <script type="module" src="${asset('./app.mjs')}?v=20261226-10"></script>
   <script type="module" src="${asset('./elo-widget.mjs')}?v=cp176-mobile-back-1"></script>
-  <script type="module" src="${asset('./email-contact.mjs')}?v=20261226-10"></script>
+  <script type="module" src="${asset('./email-contact.mjs')}?v=20261226-10"></script>${page?.shop ? `\n  <script type="module" src="${asset('./store.mjs')}?v=a91-store-launch-1"></script>` : ''}
   ${meta.jsonld ? `<script type="application/ld+json">${JSON.stringify(meta.jsonld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
-<body class="mar-page${page ? ' seo-subpage' : isHome ? '' : ' company-page'}">
+<body class="mar-page${page ? ' seo-subpage' : isHome ? '' : ' company-page'}${page?.shop ? ' shop-page' : ''}">
   <div class="mar-site-content">
   <div class="top-skyline" aria-hidden="true"><img src="${asset('./assets/panorama-arquitetonico-1536.webp')}" srcset="${asset('./assets/panorama-arquitetonico-768.webp')} 768w, ${asset('./assets/panorama-arquitetonico-1536.webp')} 1536w" sizes="(min-width: 1286px) 900px, (min-width: 600px) 70vw, 100vw" width="1536" height="512" alt="" decoding="async"></div>
   <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
   <header class="mar-header">
-    <a class="brand-home" href="${escape(page ? paths.company : paths.home)}" aria-label="${escape(site.brand)} — início">${page ? `<p class="brand-mark">${escape(site.shortName)}</p>` : `<h1>${escape(site.shortName)}</h1>`}<p class="brand-subtitle">Engenharia &amp; Arquitetura</p>${page ? '' : `<p id="introTitle" class="brand-tagline">${escape(presentation.headline)}</p>`}</a>
+    <a class="brand-home" href="${escape(page?.brandHome || (page ? paths.company : paths.home))}" aria-label="${escape(site.brand)} — início">${page ? `<p class="brand-mark">${escape(site.shortName)}</p>` : `<h1>${escape(site.shortName)}</h1>`}<p class="brand-subtitle">Engenharia &amp; Arquitetura</p>${page ? '' : `<p id="introTitle" class="brand-tagline">${escape(presentation.headline)}</p>`}</a>
   </header>
   <main id="conteudo" class="mar-main">
     ${page ? page.body : `
     <section class="mar-intro" aria-labelledby="introTitle">
-      <div class="intro-actions"><a class="button-primary" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a><a class="portfolio-link" href="${escape(portfolioLink)}">Ver projetos</a></div>
+      <div class="intro-actions"><a class="button-primary" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a><a class="portfolio-link" href="${escape(storePath)}">Projetos à venda</a></div>
     </section>
+    ${storeHome}
     <section id="servicos" aria-label="Serviços principais"><div class="service-grid">${cards}</div></section>
     ${!isHome ? companyIntro : ''}
     <section id="sobre" class="about-section" aria-labelledby="aboutTitle">
@@ -172,12 +185,23 @@ const markup = `<!doctype html>
 `;
 return markup.replace(/[ \t]+$/gm, '');
 }
-await writeFile(new URL('./index.html', root), renderPage(false));
-await writeFile(new URL('../index.html', root), renderPage(true));
-for (const page of seoPages) {
-  const destination = new URL(page.path, root);
-  await mkdir(new URL('./', destination), { recursive: true });
-  await writeFile(destination, renderPage(false, page));
+export async function buildSite() {
+  await writeFile(new URL('./index.html', root), renderPage(false));
+  await writeFile(new URL('../index.html', root), renderPage(true));
+  for (const page of [...seoPages, ...storePages]) {
+    const destination = new URL(page.path, root);
+    await mkdir(new URL('./', destination), { recursive: true });
+    await writeFile(destination, renderPage(false, page));
+  }
+  // Atualiza somente as rotas pertencentes à loja; conserva as demais URLs do domínio.
+  const sitemapFile = new URL('../sitemap.xml', root);
+  const sitemap = await readFile(sitemapFile, 'utf8');
+  const shopPrefix = new URL(storePath, site.origin).href;
+  const preserved = sitemap.replace(/\s*<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g, (entry, url) => url.startsWith(shopPrefix) ? '' : entry);
+  const entries = storePages.filter(page => !page.noindex).map(page => `  <url>\n    <loc>${escape(page.url)}</loc>\n  </url>`).join('\n');
+  await writeFile(sitemapFile, preserved.replace(/\s*<\/urlset>/, '\n' + entries + '\n</urlset>'));
+  console.log('Apresentação pública gerada: ' + fileURLToPath(new URL('../index.html', root)));
+  console.log('Rota /empresa/ gerada: ' + fileURLToPath(new URL('./index.html', root)));
+  console.log('Loja gerada: ' + fileURLToPath(new URL('../projetos-prontos/index.html', root)));
 }
-console.log('Apresentação pública gerada: ' + fileURLToPath(new URL('../index.html', root)));
-console.log('Rota /empresa/ gerada: ' + fileURLToPath(new URL('./index.html', root)));
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await buildSite();
