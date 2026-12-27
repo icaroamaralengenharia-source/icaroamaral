@@ -1,0 +1,66 @@
+.mar-page .intro-actions:has(.portfolio-link) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mar-page .portfolio-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #cbd4d8;
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.mar-page .portfolio-link:hover { border-color: var(--mar-graphite); }
+.mar-page :is(.portfolio-link, .portfolio-grid a):focus-visible {
+  outline: 2px solid var(--mar-graphite);
+  outline-offset: 4px;
+}
+
+.mar-page .project-portfolio { scroll-margin-top: 24px; }
+.mar-page .portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.mar-page .portfolio-grid figure { min-width: 0; margin: 0; }
+.mar-page .portfolio-grid a {
+  display: block;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #17212c;
+}
+
+.mar-page .portfolio-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: contain;
+}
+
+.mar-page .portfolio-grid figcaption {
+  padding-top: 12px;
+  color: var(--mar-graphite);
+  font: 500 15px/1.45 "Montserrat", Arial, sans-serif;
+}
+
+.mar-page .portfolio-rights {
+  margin: -8px 0 0;
+  padding: 0 24px 24px;
+  color: var(--mar-muted);
+  text-align: center;
+  font-size: 13px;
+}
+
+@media (max-width: 1040px) {
+  .mar-page .portfolio-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}

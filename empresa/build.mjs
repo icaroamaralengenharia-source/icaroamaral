@@ -1,6 +1,6 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { site, contact, images, services, presentation, paths, publicUrl, whatsappUrl, emailUrl } from './config.mjs';
+import { site, contact, images, portfolio, services, presentation, paths, publicUrl, whatsappUrl, emailUrl } from './config.mjs';
 import { renderEmailContact } from './email-markup.mjs';
 import { companyMeta, companyIntro, companySections, seoPages } from './seo-render.mjs';
 
@@ -40,6 +40,22 @@ const cards = services.map(service => `<article class="service-card ${service.im
 </article>`).join('\n');
 const galleryData = services.map(service => `<template id="gallery-${service.id}">${service.gallery.map(key => `<figure>${image(key, 'gallery')}<figcaption>${escape(images[key].caption)}</figcaption></figure>`).join('')}</template>`).join('\n');
 const referenceData = presentation.samples.map(sample => `<figure><div class="reference-image">${image(sample.image, 'reference')}</div><figcaption><strong>${escape(images[sample.image].caption)}</strong><span>${escape(sample.kind)}</span></figcaption></figure>`).join('');
+const portfolioLink = isHome ? paths.company + '#projetos' : '#projetos';
+const portfolioMarkup = !page && !isHome ? `
+    <section id="projetos" class="seo-section project-portfolio" aria-labelledby="portfolioTitle">
+      <h2 id="portfolioTitle">Projetos</h2>
+      <div class="portfolio-grid">
+${portfolio.map(project => {
+  const src = escape(asset(project.src));
+  return `        <figure>
+          <a href="${src}" aria-label="Ampliar ${escape(project.title)}">
+            <img src="${src}" width="${project.width}" height="${project.height}" alt="${escape(project.alt)}" loading="lazy" decoding="async">
+          </a>
+          <figcaption>${escape(project.title)}</figcaption>
+        </figure>`;
+}).join('\n')}
+      </div>
+    </section>` : '';
 const markup = `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -66,7 +82,8 @@ const markup = `<!doctype html>
   <link rel="stylesheet" href="${asset('./business-card.css')}?v=20261226-8">
   <link rel="stylesheet" href="${asset('./elo-widget.css')}?v=20261226-11">
   <link rel="stylesheet" href="${asset('./email-contact.css')}?v=20261226-10">
-  ${!isHome ? `<link rel="stylesheet" href="${asset('./seo.css')}?v=20261226-11">` : ''}
+  ${!isHome ? `<link rel="stylesheet" href="${asset('./seo.css')}?v=20261226-11">` : ''}${!page ? `
+  <link rel="stylesheet" href="${asset('./portfolio.css')}?v=portfolio-a91-1">` : ''}
   <script type="module" src="${asset('./app.mjs')}?v=20261226-10"></script>
   <script type="module" src="${asset('./elo-widget.mjs')}?v=cp176-core-hospedado-1"></script>
   <script type="module" src="${asset('./email-contact.mjs')}?v=20261226-10"></script>
@@ -82,13 +99,13 @@ const markup = `<!doctype html>
   <main id="conteudo" class="mar-main">
     ${page ? page.body : `
     <section class="mar-intro" aria-labelledby="introTitle">
-      <div class="intro-actions"><a class="button-primary" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a></div>
+      <div class="intro-actions"><a class="button-primary" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a><a class="portfolio-link" href="${escape(portfolioLink)}">Ver projetos</a></div>
     </section>
     <section id="servicos" aria-label="Serviços principais"><div class="service-grid">${cards}</div></section>
     ${!isHome ? companyIntro : ''}
     <section id="sobre" class="about-section" aria-labelledby="aboutTitle">
       <div class="about-copy"><span class="eyebrow">${escape(presentation.officeName)}</span><h2 id="aboutTitle">${escape(presentation.officeTitle)}</h2><p>${escape(presentation.introduction)}</p><p>${escape(presentation.nextStep)}</p><p class="about-location">${escape(presentation.serviceArea)}</p>${isHome ? `<a class="text-link" href="${escape(paths.company)}">Serviços e guias do escritório</a>` : ''}</div>
-    </section>
+    </section>${portfolioMarkup}
     <section id="referencias" class="reference-section" aria-label="Imagens de arquitetura e construção">
       <div class="reference-grid">${referenceData}</div>
     </section>
@@ -101,7 +118,8 @@ const markup = `<!doctype html>
   </main>
   <footer class="mar-footer">
     <div class="footer-drawing"><img src="${asset('./assets/panorama-arquitetonico-1536.webp')}" srcset="${asset('./assets/panorama-arquitetonico-768.webp')} 768w, ${asset('./assets/panorama-arquitetonico-1536.webp')} 1536w" sizes="(min-width: 1520px) 1440px, (min-width: 600px) calc(100vw - 80px), 100vw" alt="" width="1536" height="512" loading="lazy" decoding="async" aria-hidden="true"></div>
-    <p class="footer-brand">${escape(site.brand)}</p>
+    <p class="footer-brand">${escape(site.brand)}</p>${!page ? `
+    <p class="portfolio-rights">Projetos e imagens protegidos por direitos autorais. Todos os direitos reservados.</p>` : ''}
   </footer>
   </div>
   <aside class="contact-shortcuts" aria-label="Atalhos de contato">

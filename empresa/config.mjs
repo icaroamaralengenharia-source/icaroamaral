@@ -38,6 +38,26 @@ export const images = {
     caption: 'Prancheta e martelo — imagem ilustrativa',
   },
 };
+export const portfolio = [
+  {
+    src: './assets/portfolio-residencia-de-esquina.webp',
+    width: 1596, height: 985,
+    title: 'Residência de esquina',
+    alt: 'Fachada residencial com pilares de pedra, balanços revestidos de madeira e iluminação ao anoitecer',
+  },
+  {
+    src: './assets/portfolio-residencia-terrea-com-brises.webp',
+    width: 1600, height: 900,
+    title: 'Residência térrea com brises',
+    alt: 'Residência térrea com brises verticais, painéis de vidro e jardim iluminado',
+  },
+  {
+    src: './assets/portfolio-fachada-urbana-com-brises.webp',
+    width: 1448, height: 1086,
+    title: 'Fachada urbana com brises',
+    alt: 'Fachada urbana com volumes brancos, brises escuros e iluminação linear',
+  },
+];
 export const services = [
   {
     id: 'estruturas', title: 'Recuperação de Estruturas', cardLabel: 'Estruturas e Obras', image: 'building',
