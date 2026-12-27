@@ -141,6 +141,66 @@ export const servicePages = [
     sources: [],
     relatedServices: ['recuperacao-de-estruturas', 'projetos-arquitetonicos'],
   },
+  {
+    slug: 'execucao-de-obras-e-construcao',
+    title: 'Execução de obras e construção em Vitória da Conquista | A91',
+    description: 'Execução de obras e construção em Vitória da Conquista e região. Planejamento, cronograma e controle de qualidade conforme o escopo contratado com a A91.',
+    h1: 'Execução de obras e construção em ' + region,
+    lead: 'A A91 oferece execução de obras e construção, com planejamento das etapas, acompanhamento do cronograma e controle de qualidade dos serviços contratados. A proposta define as responsabilidades, os projetos de referência e as atividades incluídas. ' + nationalCoverage,
+    sections: [
+      {
+        heading: 'Planejamento antes da execução',
+        paragraphs: ['O atendimento começa pelas informações do terreno ou imóvel, pelo objetivo da construção e pelos projetos disponíveis. Esses elementos ajudam a definir as etapas de execução, as condições de acesso, as atividades necessárias e a forma de acompanhamento da obra.'],
+      },
+      {
+        heading: 'O que pode compor o serviço',
+        paragraphs: ['A contratação pode reunir planejamento e execução, com os serviços e as responsabilidades identificados na proposta. Entre as atividades que podem integrar o escopo estão:'],
+        items: ['Organização das etapas de construção a partir dos projetos e das informações disponíveis.', 'Planejamento do cronograma e das condições necessárias para iniciar cada etapa.', 'Execução dos serviços previstos na proposta, conforme os projetos de referência.', 'Verificações de qualidade e registros do andamento dos serviços contratados.'],
+      },
+      {
+        heading: 'Etapas, entregáveis e responsabilidades',
+        paragraphs: ['A proposta deve esclarecer quais etapas serão executadas, como será feito o acompanhamento e quais registros ou relatórios serão entregues. Prazos, fornecimentos, interfaces com outros prestadores e alterações de escopo precisam ser combinados para a obra específica.', 'Para solicitar uma proposta, informe a cidade, o tipo de construção, a situação atual do imóvel ou terreno e quais projetos já possui. Essas informações permitem discutir o escopo de execução e as próximas etapas.'],
+      },
+    ],
+    faqs: [
+      { question: 'A execução inclui a elaboração de todos os projetos?', answer: 'Os projetos e a execução podem ser contratados em escopos distintos. A proposta informa as disciplinas incluídas, os projetos que serão fornecidos pelo contratante e as etapas de execução previstas.' },
+      { question: 'É possível contratar a execução de uma obra já iniciada?', answer: 'A solicitação pode ser avaliada a partir da etapa atual, dos projetos, dos registros disponíveis e das condições observadas no local. O escopo da continuidade precisa ser definido para essa obra.' },
+      { question: 'Como são definidos o cronograma e os fornecimentos?', answer: 'O cronograma é planejado conforme as etapas e as condições da obra. A proposta deve identificar as responsabilidades por materiais, serviços e demais fornecimentos previstos na contratação.' },
+      { question: 'O acompanhamento inclui relatórios de andamento?', answer: 'Os registros, os relatórios e sua frequência são definidos na proposta, de acordo com as etapas e a forma de acompanhamento contratadas.' },
+    ],
+    sources: [],
+    relatedServices: ['projetos-arquitetonicos', 'fiscalizacao-de-obras', 'reformas-e-retrofit'],
+  },
+  {
+    slug: 'reformas-e-retrofit',
+    title: 'Reformas e retrofit em Vitória da Conquista | A91',
+    description: 'Reformas e retrofit em Vitória da Conquista e região. Levantamento do imóvel, projetos, planejamento e execução ou acompanhamento conforme a contratação.',
+    h1: 'Reformas e retrofit em ' + region,
+    lead: 'A A91 atua com reformas e retrofit, da definição das necessidades do imóvel ao planejamento das intervenções. Projetos, execução e acompanhamento podem compor o serviço conforme as condições existentes e o escopo contratado. ' + nationalCoverage,
+    sections: [
+      {
+        heading: 'O ponto de partida é o imóvel existente',
+        paragraphs: ['A conversa inicial reúne o objetivo da reforma, o uso do imóvel, os projetos disponíveis e as alterações pretendidas. O levantamento das condições existentes ajuda a identificar o que precisa ser estudado e quais informações adicionais serão necessárias antes de definir a intervenção.'],
+      },
+      {
+        heading: 'Projeto, planejamento e intervenção',
+        paragraphs: ['A proposta organiza os serviços de reforma ou atualização da edificação. As etapas podem ser contratadas em conjunto ou separadamente, com as interfaces e os limites de cada atividade definidos.'],
+        items: ['Levantamento das condições do imóvel e das necessidades de uso apresentadas pelo contratante.', 'Definição do escopo e desenvolvimento dos projetos arquitetônicos e complementares contratados.', 'Compatibilização dos projetos envolvidos e planejamento da sequência das intervenções.', 'Execução, fiscalização ou acompanhamento dos serviços de reforma e retrofit previstos na proposta.'],
+      },
+      {
+        heading: 'Entregáveis e condições de execução',
+        paragraphs: ['Desenhos, memoriais, especificações, cronograma e registros de acompanhamento dependem das etapas contratadas. A proposta também deve tratar das condições de acesso, do uso do imóvel durante os trabalhos e das responsabilidades pelos serviços.', 'Para apresentar sua necessidade, informe a cidade, o tipo de imóvel, as áreas que pretende modificar e o resultado de uso que busca. Fotos, plantas e um histórico das intervenções ajudam a preparar a conversa com o escritório.'],
+      },
+    ],
+    faqs: [
+      { question: 'Posso contratar somente o projeto da reforma?', answer: 'Sim. Projeto, execução e acompanhamento podem ter escopos distintos. A proposta identifica as disciplinas, os entregáveis e as etapas que serão contratadas.' },
+      { question: 'A A91 também pode executar a reforma?', answer: 'A execução pode integrar a contratação, conforme a avaliação das condições do imóvel e a definição dos serviços. A proposta esclarece as atividades incluídas e as responsabilidades.' },
+      { question: 'É possível planejar a reforma de um imóvel em uso?', answer: 'As condições de acesso, o uso dos ambientes e a sequência das intervenções devem ser avaliados para esse imóvel. A forma de execução e as limitações precisam ser combinadas antes dos trabalhos.' },
+      { question: 'O que devo enviar para pedir uma proposta de retrofit?', answer: 'Informe a cidade, o tipo de edificação, o uso atual e o que pretende atualizar. Envie as plantas, as fotos e os registros de intervenções que tiver disponíveis para o escritório avaliar o escopo.' },
+    ],
+    sources: [],
+    relatedServices: ['projetos-arquitetonicos', 'execucao-de-obras-e-construcao', 'fiscalizacao-de-obras'],
+  },
 ];
 
 export const articlePages = [

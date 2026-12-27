@@ -15,6 +15,8 @@ const serviceLabels = {
   'laudos-tecnicos-e-pericias': 'Laudos técnicos e perícias',
   'projetos-arquitetonicos': 'Projetos arquitetônicos',
   'fiscalizacao-de-obras': 'Fiscalização de obras',
+  'execucao-de-obras-e-construcao': 'Execução de obras e construção',
+  'reformas-e-retrofit': 'Reformas e retrofit',
 };
 const serviceUrl = slug => absolute(companyPath + slug + '/');
 const articleUrl = slug => absolute(articlesPath + slug + '/');
@@ -122,11 +124,11 @@ function articleCards(pages = articlePages) {
 }
 
 const companyTitle = 'Engenharia em Vitória da Conquista - BA | A91';
-const companyDescription = 'Recuperação estrutural, fiscalização, laudos, perícias e projetos em Vitória da Conquista - BA e região. A91 com atendimento em todo o Brasil.';
+const companyDescription = 'Laudos, perícias, projetos, execução e fiscalização de obras, construção, reformas e retrofit em Vitória da Conquista e região. Atendimento em todo o Brasil.';
 const companyCrumbs = [{ name: 'Início', url: absolute(basePath) }, { name: 'Empresa', url: companyUrl }];
 
 export const companyMeta = { title: companyTitle, description: companyDescription, url: companyUrl, jsonld: graphFor(companyUrl, { title: companyTitle, description: companyDescription }, companyCrumbs) };
-export const companyIntro = `<section class="seo-section seo-company-intro" aria-labelledby="companyServicesTitle"><h2 id="companyServicesTitle">Engenharia para Vitória da Conquista, Jequié e região</h2><p>A ${escape(site.brand)} reúne serviços de recuperação estrutural, fiscalização e gestão de obras, laudos, perícias e projetos arquitetônicos e complementares.</p><p>Atendemos Vitória da Conquista, Jequié e região, com atuação em todo o Brasil. Conheça os escopos de contratação e converse com o escritório sobre a sua necessidade.</p></section>`;
+export const companyIntro = `<section class="seo-section seo-company-intro" aria-labelledby="companyServicesTitle"><h2 id="companyServicesTitle">Engenharia para Vitória da Conquista, Jequié e região</h2><p>A ${escape(site.brand)} reúne serviços de laudos e perícias de engenharia, projetos arquitetônicos e complementares, recuperação estrutural, execução de obras e construção, fiscalização e gestão, reformas e retrofit.</p><p>Atendemos Vitória da Conquista, Jequié e região, com atuação em todo o Brasil. Conheça os escopos de contratação e converse com o escritório sobre a sua necessidade.</p></section>`;
 export const companySections = `<section id="servicos-detalhados" class="seo-section"><h2>Serviços para o seu imóvel e sua obra</h2><p>Consulte as páginas de cada serviço para conhecer os possíveis escopos, os entregáveis e as perguntas frequentes. A proposta define as etapas que serão contratadas.</p>${serviceCards()}</section><section class="seo-section"><h2>Guias de engenharia e arquitetura</h2><p>Informações para entender sua necessidade e preparar a conversa com o escritório.</p>${articleCards()}<a class="text-link" href="${escape(articlesPath)}">Ver todos os artigos</a></section><section class="seo-section seo-credentials"><h2>Responsabilidade técnica</h2>${credential()}<p>O escopo e os documentos aplicáveis ao serviço são definidos na proposta de contratação.</p></section>`;
 
 const serviceEntries = servicePages.map(page => {
