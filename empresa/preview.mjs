@@ -10,7 +10,7 @@ const root = fileURLToPath(new URL('./', import.meta.url));
 const publicRoot = fileURLToPath(new URL('../', import.meta.url));
 const route = site.basePath.replace(/\/?$/, '/') + site.route;
 const port = Number(process.env.MAR_PORT || 5501);
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.ttf': 'font/ttf', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
 const generatedPages = new Set(seoPages.map(page => page.path));
 const generatedDirectories = new Set(seoPages.map(page => page.path.replace(/index\.html$/, '')));
 const server = http.createServer(async (req, res) => {

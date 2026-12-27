@@ -20,6 +20,7 @@ function renderPage(isHome, page = null) {
 const assetBase = page?.assetBase || (isHome ? './' + site.route : './');
 const meta = page || (isHome ? { title: site.title, description: site.description, url: publicUrl } : companyMeta);
 const asset = relative => assetBase + relative.replace(/^\.\//, '');
+const fontExtension = isHome ? 'ttf' : 'woff2';
 const greeting = whatsappUrl('Olá! Gostaria de conversar sobre um serviço da ' + site.brand + '.');
 const image = (key, variant = 'card') => {
   const item = images[key];
@@ -58,9 +59,9 @@ const markup = `<!doctype html>
   <meta property="og:image:alt" content="${escape(images.architecture.alt)}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="${asset('./favicon.svg')}?v=20261226-10" type="image/svg+xml">
-  <link rel="preload" href="${asset('./fonts/inter-300.ttf')}" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="${asset('./fonts/montserrat-300.ttf')}" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="${asset('./fonts/fonts.css')}">
+  <link rel="preload" href="${asset('./fonts/inter-300.' + fontExtension)}" as="font" type="font/${fontExtension}" crossorigin>
+  <link rel="preload" href="${asset('./fonts/montserrat-300.' + fontExtension)}" as="font" type="font/${fontExtension}" crossorigin>
+  <link rel="stylesheet" href="${asset('./fonts/' + (isHome ? 'fonts.css' : 'optimized.css'))}">
   <link rel="stylesheet" href="${asset('./styles.css')}?v=20261226-5">
   <link rel="stylesheet" href="${asset('./business-card.css')}?v=20261226-8">
   <link rel="stylesheet" href="${asset('./elo-widget.css')}?v=20261226-11">

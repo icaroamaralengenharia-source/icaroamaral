@@ -29,9 +29,13 @@ const areaServed = [
   { '@type': 'City', name: 'Jequié', containedInPlace: { '@type': 'State', name: 'Bahia' } },
 ];
 
+const servicesBySlug = new Map(servicePages.map(page => [page.slug, page]));
 for (const page of [...servicePages, ...articlePages]) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(page.slug)) throw new Error('Slug de SEO inválido: ' + page.slug);
   if (!page.title || !page.description || !titleFor(page)) throw new Error('Metadados incompletos: ' + page.slug);
+  for (const slug of page.relatedServices || []) {
+    if (!servicesBySlug.has(slug)) throw new Error('Serviço relacionado inválido em ' + page.slug + ': ' + slug);
+  }
 }
 
 const organization = {
@@ -136,10 +140,12 @@ const serviceEntries = servicePages.map(page => {
   const url = serviceUrl(page.slug);
   const crumbs = [...companyCrumbs, { name: labelFor(page), url }];
   const entity = { '@type': 'Service', '@id': url + '#servico', name: labelFor(page), serviceType: labelFor(page), description: page.description, url, provider: { '@id': organizationId }, areaServed };
-  const related = servicePages.filter(other => other.slug !== page.slug);
+  const related = [...new Set(page.relatedServices || [])].filter(slug => slug !== page.slug).map(slug => servicesBySlug.get(slug));
+  const guides = articlePages.filter(article => (article.relatedServices || []).includes(page.slug));
+  const requestHref = whatsappUrl('Olá! Gostaria de conversar com a ' + site.brand + ' sobre ' + labelFor(page).toLowerCase() + '.');
   return {
     path: page.slug + '/index.html', assetBase: '../', title: page.title, description: page.description, url,
-    body: `${breadcrumbs(crumbs)}<header class="seo-hero"><p class="eyebrow">Serviços de engenharia e arquitetura</p><h1>${escape(titleFor(page))}</h1><p>${escape(page.lead)}</p><p class="seo-service-area">Vitória da Conquista, Jequié e região — atendimento em todo o Brasil.</p></header>${renderSections(page.sections)}${renderFaq(page.faqs)}${callToAction(labelFor(page).toLowerCase())}${renderSources(page.sources)}<section class="seo-section"><h2>Outros serviços do escritório</h2>${serviceCards(related)}</section>`,
+    body: `${breadcrumbs(crumbs)}<header class="seo-hero"><p class="eyebrow">Serviços de engenharia e arquitetura</p><h1>${escape(titleFor(page))}</h1><p>${escape(page.lead)}</p><p><a class="text-link" href="${escape(requestHref)}" target="_blank" rel="noopener noreferrer">Solicitar proposta para ${escape(labelFor(page).toLowerCase())}</a></p></header>${renderSections(page.sections)}${renderFaq(page.faqs)}${callToAction(labelFor(page).toLowerCase())}${renderSources(page.sources)}${guides.length ? `<section class="seo-section"><h2>Guias relacionados</h2>${articleCards(guides)}</section>` : ''}${related.length ? `<section class="seo-section"><h2>Outros serviços do escritório</h2>${serviceCards(related)}</section>` : ''}`,
     jsonld: graphFor(url, page, crumbs, entity),
   };
 });
@@ -161,7 +167,7 @@ const articleEntries = articlePages.map(page => {
   const entity = { '@type': 'Article', '@id': url + '#artigo', headline: titleFor(page), description: page.description, url, inLanguage: 'pt-BR', mainEntityOfPage: { '@id': url + '#pagina' }, author: { '@id': organizationId }, publisher: { '@id': organizationId } };
   return {
     path: 'artigos/' + page.slug + '/index.html', assetBase: '../../', title: page.title, description: page.description, url, article: true,
-    body: `${breadcrumbs(crumbs)}<article class="seo-article"><header class="seo-hero"><p class="eyebrow">Guia de engenharia</p><h1>${escape(titleFor(page))}</h1><p>${escape(page.lead)}</p></header>${renderSections(page.sections)}${renderFaq(page.faqs)}${renderSources(page.sources)}</article>${related.length ? `<section class="seo-section"><h2>Serviços relacionados</h2>${serviceCards(related)}</section>` : ''}${callToAction('o guia “' + titleFor(page) + '”')}`,
+    body: `${breadcrumbs(crumbs)}<article class="seo-article"><header class="seo-hero"><p class="eyebrow">Guia de engenharia</p><h1>${escape(titleFor(page))}</h1><p>Publicado pela <a href="${escape(companyPath)}#sobre">${escape(site.brand)}</a></p><p>${escape(page.lead)}</p></header>${renderSections(page.sections)}${renderFaq(page.faqs)}${renderSources(page.sources)}</article>${related.length ? `<section class="seo-section"><h2>Serviços relacionados</h2>${serviceCards(related)}</section>` : ''}${callToAction('o guia “' + titleFor(page) + '”')}`,
     jsonld: graphFor(url, page, crumbs, entity),
   };
 });
