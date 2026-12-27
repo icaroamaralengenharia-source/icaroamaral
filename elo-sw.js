@@ -1,6 +1,6 @@
 "use strict";
 
-const ELO_CACHE_NAME = "elo-web-offline-v42-cp176-rebello-r1";
+const ELO_CACHE_NAME = "elo-web-offline-v42-cp176-dnit-tigre-r1";
 const CHAT_URL = new URL("./elo.html", self.registration.scope).href;
 const STATIC_ASSETS = new Set([
   "./assets/elo-favicon-cp142.png",
@@ -12,8 +12,8 @@ const STATIC_ASSETS = new Set([
   "./relatorio-qualidade-obras/elo-live-data-router.js?v=20261004-live-data-v1",
   "./relatorio-qualidade-obras/rdo-canonical-auth.js?v=20261014-rdo-auth-fallback-v1",
   "./relatorio-qualidade-obras/elo-command-bridge.js?v=20261017-ui-tenant-isolation-v1",
-  "./assets/elo-rebello-web-cp176.js?v=cp176-rebello-r1",
-  "./relatorio-qualidade-obras/elo-assistente-cp176.js?v=cp176-rebello-r1",
+  "./assets/elo-rebello-web-cp176.js?v=cp176-dnit-tigre-r1",
+  "./relatorio-qualidade-obras/elo-assistente-cp176.js?v=cp176-dnit-tigre-r1",
   "./relatorio-qualidade-obras/elo-music-catalog.js?v=20261003-player-v2",
   "./relatorio-qualidade-obras/elo-music-resolver.js?v=20261003-player-v2",
   "./relatorio-qualidade-obras/elo-media-player.js?v=20261003-player-v2",

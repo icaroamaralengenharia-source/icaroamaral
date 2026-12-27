@@ -10266,10 +10266,10 @@
     const temporaryMemoryScope = activateEloConversationOnlyMemoryScope_(question, history);
     if (!temporaryMemoryScope) syncEloVectorMemories();
     const payload = {
-      message: sanitizeEloUserMessage_(requestOptions.rebello?.forAnalysis(question) || question),
+      message: sanitizeEloUserMessage_(requestOptions.technicalReference?.forAnalysis(question) || question),
       anonymousId: getEloCoreAnonymousId_(),
       eloContext: eloContext,
-      history: requestOptions.rebello ? requestOptions.rebello.forHistory(history) : history,
+      history: requestOptions.technicalReference ? requestOptions.technicalReference.forHistory(history) : history,
       context: {
         currentConversationId: getEloCoreCurrentConversationId_(),
         memoryScope: temporaryMemoryScope ? "CONVERSATION_ONLY" : "",
@@ -10286,7 +10286,7 @@
         source: "elo",
         mode: isStandaloneMode() ? "standalone" : "obrareport",
         eloContext: eloContext,
-        productContextSummary: requestOptions.rebelloContext || undefined,
+        productContextSummary: requestOptions.referenceSummary || undefined,
         technicalContinuation: isTechnicalContinuation && !temporaryMemoryScope ? {
           activeTopic: sanitizeUserText(requestOptions.activeTopic || ELO_SESSION_MEMORY.activeConversationTopic || ELO_SESSION_MEMORY.activeTopic || ""),
           referent: sanitizeUserText(requestOptions.referent || ""),
@@ -10306,7 +10306,7 @@
       memory_used: Boolean(payload.context.memoriesSummary),
       project_context_used: Boolean(payload.context.projectId || payload.context.project_id)
     });
-    if (!files.length && !requestOptions.rebelloContext) applyEloAttachmentContextToPayload_(payload, payload.message);
+    if (!files.length && !requestOptions.referenceSummary) applyEloAttachmentContextToPayload_(payload, payload.message);
 
     if (files.length) {
       return prepareEloPdfAttachmentContext_(payload.message, files).then(function (prepared) {
@@ -10383,7 +10383,7 @@
         return null;
       });
     }).then(function (data) {
-      if (requestOptions.rebelloContext && (data?.mode !== "remote" || data.fallback !== false)) return null;
+      if (requestOptions.referenceSummary && (data?.mode !== "remote" || data.fallback !== false)) return null;
       if (data && data.ok && data.answer) {
         if (data.stockIaLaunchPlan) {
           setPendingStockIaPlan(data.stockIaLaunchPlan);
@@ -13395,7 +13395,7 @@
     rememberSessionTurn(question, response, answer);
   }
 
-  function handleEloUniversalOnlineFallback_(question, attachments, rebello) {
+  function handleEloUniversalOnlineFallback_(question, attachments, technicalReference) {
     const submittedIn = ELO_UI.coreConversationRevision;
     let requiresSession = false;
     function showUnavailable() {
@@ -13410,20 +13410,20 @@
     }
     const options = { onSessionRequired: function () { requiresSession = true; } };
     let reference = null;
-    const answer = rebello ? rebello.retrieve(fetchEloAuthenticated_).then(function (retrieved) {
+    const answer = technicalReference ? technicalReference.retrieve(fetchEloAuthenticated_).then(function (retrieved) {
       reference = retrieved;
-      return requestEloOnlineAnswer(question, attachments, Object.assign(options, { rebello, rebelloContext: rebello.forCore(reference) }));
+      return requestEloOnlineAnswer(question, attachments, Object.assign(options, { technicalReference, referenceSummary: technicalReference.forCore(reference) }));
     }, function (error) {
       requiresSession = error?.status === 401 || !getEloCoreAuthToken_();
-      if (requiresSession) return null;
+      if (requiresSession || !technicalReference.allowGeneralFallback) return null;
       return requestEloOnlineAnswer(question, attachments, options).then(function (generalAnswer) {
         return generalAnswer ? generalAnswer + "\n\nA ficha do Rebello está indisponível nesta consulta." : null;
       });
     }) : requestEloOnlineAnswer(question, attachments, options);
     answer.then(function (onlineAnswer) {
-      if (rebello && submittedIn !== ELO_UI.coreConversationRevision) return;
+      if (technicalReference && submittedIn !== ELO_UI.coreConversationRevision) return;
       if (onlineAnswer) {
-        appendEloOnlineAnswer_(question, reference ? rebello.withReference(onlineAnswer, reference) : onlineAnswer);
+        appendEloOnlineAnswer_(question, reference ? technicalReference.withReference(onlineAnswer, reference) : onlineAnswer);
         return;
       }
       showUnavailable();
@@ -31926,12 +31926,14 @@ function isEloResidentialNewPipelineEnabled_() {
       clearProductAttachmentPreview();
       return;
     }
-    const rebello = isStandaloneMode() && !attachedFiles.length ? window.EloRebelloWeb : null;
-    if (rebello?.matches(cleanQuestion, getEloStandaloneConversationHistory_(cleanQuestion))) {
+    const technicalReference = isStandaloneMode() && !attachedFiles.length
+      ? window.EloTechnicalReferencesWeb?.select(cleanQuestion, getEloStandaloneConversationHistory_(cleanQuestion))
+      : null;
+    if (technicalReference) {
       appendMessage("user", cleanQuestion);
       markEloInteraction_("elo:send");
       appendTypingIndicator();
-      handleEloUniversalOnlineFallback_(cleanQuestion, attachedFiles, rebello);
+      handleEloUniversalOnlineFallback_(cleanQuestion, attachedFiles, technicalReference);
       return;
     }
     if (!attachedFiles.length && handleEloQuickGreeting_(cleanQuestion)) {
