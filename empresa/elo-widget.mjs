@@ -103,6 +103,10 @@ async function sendMessage() {
   if (sending) return;
   const message = input.value.trim().slice(0, VISITOR_MESSAGE_LIMIT).toWellFormed();
   if (!message) return;
+  if (form.contains(document.activeElement)) {
+    const readingOnMobile = window.matchMedia("(max-width: 899px), (hover: none), (pointer: coarse)").matches;
+    (readingOnMobile ? log : input).focus({ preventScroll: true });
+  }
   sending = true;
   form.setAttribute("aria-busy", "true");
   submit.disabled = true;
@@ -143,7 +147,6 @@ async function sendMessage() {
     form.removeAttribute("aria-busy");
     submit.disabled = false;
     input.readOnly = false;
-    if (!panel.hidden) input.focus({ preventScroll: true });
     requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
   }
 }
