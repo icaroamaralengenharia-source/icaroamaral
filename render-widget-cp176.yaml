@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: elo-conversa-visitante-cp176
+    runtime: node
+    plan: free
+    region: oregon
+    branch: codex/elo-widget-cp176
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --prefix backend --omit=dev --ignore-scripts
+    startCommand: node backend/visitor/servidor.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.16.0
+      - key: OPENAI_API_KEY
+        fromService:
+          type: web
+          name: obrareport-backend
+          envVarKey: OPENAI_API_KEY
