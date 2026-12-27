@@ -3,13 +3,15 @@ import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { rebelloFoundations } from "./rebello-fundacoes.mjs";
+import { dnitConservation, tigreWaterTest } from "./dnit-tigre.mjs";
 
 const officialSite = "https://www.icaroamaral.com.br";
 const officialIssuer = "https://mplpzyalcxhhinuvjthx.supabase.co/auth/v1";
 const custodyOrigin = new URL(officialIssuer).origin;
 const coreOrigin = "https://obrareport-backend.onrender.com";
 const routePrefix = "/api/elo/workspace/works";
-const rebelloPath = "/api/elo/workspace/references/" + rebelloFoundations.key;
+const referenceRoutes = new Map([rebelloFoundations, dnitConservation, tigreWaterTest].map(entry =>
+  ["/api/elo/workspace/references/" + entry.key, entry]));
 const identifier = "[A-Za-z0-9][A-Za-z0-9._-]{0,127}";
 const isId = new RegExp("^" + identifier + "$");
 const workRoute = new RegExp("^" + routePrefix + "/(" + identifier + ")$");
@@ -222,7 +224,8 @@ export function createWorkspaceServer({ upstreamFetch = fetch, custodyKey = proc
       }
       const workMatch = workRoute.exec(path);
       const pdfMatch = pdfRoute.exec(path);
-      if (path !== routePrefix && path !== rebelloPath && !workMatch && !pdfMatch) fail(404, "rota_indisponivel");
+      const reference = referenceRoutes.get(path);
+      if (path !== routePrefix && !reference && !workMatch && !pdfMatch) fail(404, "rota_indisponivel");
       if (origin && origin !== officialSite) fail(403, "origem_nao_autorizada");
       if (request.method === "OPTIONS") {
         if (origin !== officialSite || request.headers["access-control-request-method"] !== "GET" ||
@@ -243,10 +246,10 @@ export function createWorkspaceServer({ upstreamFetch = fetch, custodyKey = proc
       }
 
       const actor = session(request);
-      if (path === rebelloPath) {
+      if (reference) {
         const profile = await readOfficialJson("/api/elo/me", actor, upstreamFetch);
         if (profile.user_id !== actor.user) fail(403, "sessao_fora_do_escopo");
-        return json(response, 200, { ok: true, reference: rebelloFoundations });
+        return json(response, 200, { ok: true, reference });
       }
       const [stockCatalogue, archiveCatalogue] = await Promise.all([
         catalogue(actor, upstreamFetch),

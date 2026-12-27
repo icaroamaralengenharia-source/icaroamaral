@@ -7,7 +7,7 @@ services:
     branch: codex/elo-obras-oficial-cp176
     rootDir: backend/workspace
     autoDeployTrigger: "off"
-    buildCommand: node --check servidor.mjs && node --check rebello-fundacoes.mjs
+    buildCommand: node --check servidor.mjs && node --check rebello-fundacoes.mjs && node --check dnit-tigre.mjs
     startCommand: node servidor.mjs
     healthCheckPath: /api/health
     envVars:
