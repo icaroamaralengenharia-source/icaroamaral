@@ -97,7 +97,7 @@ const markup = `<!doctype html>
   ${!isHome ? `<link rel="stylesheet" href="${asset('./seo.css')}?v=20261226-11">` : ''}${!page ? `
   <link rel="stylesheet" href="${asset('./portfolio.css')}?v=portfolio-a91-1">` : ''}
   <script type="module" src="${asset('./app.mjs')}?v=20261226-10"></script>
-  <script type="module" src="${asset('./elo-widget.mjs')}?v=a91-lisa-store-1"></script>
+  <script type="module" src="${asset('./elo-widget.mjs')}?v=a91-lisa-200-1"></script>
   <script type="module" src="${asset('./email-contact.mjs')}?v=20261226-10"></script>${page?.shop ? `\n  <script type="module" src="${asset('./store.mjs')}?v=a91-store-launch-1"></script>` : ''}
   ${meta.jsonld ? `<script type="application/ld+json">${JSON.stringify(meta.jsonld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>

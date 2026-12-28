@@ -2,7 +2,7 @@ import { site, whatsappUrl } from "./config.mjs?v=20261226-10";
 import {
   PUBLIC_CHAT_PATH, VISITOR_ANSWER_LIMIT, VISITOR_HISTORY_LIMIT, VISITOR_MESSAGE_LIMIT, isVisitorHistory
 } from "./elo-conversa-contrato.mjs?v=cp176-core-hospedado-1";
-import { resolveLisaStore } from "./elo-lisa-loja.mjs?v=a91-lisa-store-1";
+import { resolveLisaStore } from "./elo-lisa-loja.mjs?v=a91-lisa-200-1";
 
 const widget = document.getElementById("eloWidget");
 const launcher = document.getElementById("eloLauncher");
