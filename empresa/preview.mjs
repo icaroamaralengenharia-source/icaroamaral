@@ -46,7 +46,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (generatedDirectories.has(relative)) relative += 'index.html';
     const file = path.resolve(root, relative);
-    const publicFile = ['index.html', 'app.mjs', 'config.mjs', 'styles.css', 'business-card.css', 'portfolio.css', 'elo-widget.mjs', 'elo-widget.css', 'elo-conversa-contrato.mjs', 'email-contact.mjs', 'email-contact.css', 'seo.css', 'store.css', 'store.mjs', 'favicon.svg'].includes(relative) || generatedPages.has(relative) || relative.startsWith('assets/') || relative.startsWith('fonts/');
+    const publicFile = ['index.html', 'app.mjs', 'config.mjs', 'styles.css', 'business-card.css', 'portfolio.css', 'elo-widget.mjs', 'elo-widget.css', 'elo-conversa-contrato.mjs', 'elo-respostas-rapidas.mjs', 'store-catalog.mjs', 'email-contact.mjs', 'email-contact.css', 'seo.css', 'store.css', 'store.mjs', 'favicon.svg'].includes(relative) || generatedPages.has(relative) || relative.startsWith('assets/') || relative.startsWith('fonts/');
     if (!publicFile || !file.startsWith(root) || !(await stat(file)).isFile()) { res.writeHead(404); return res.end('Arquivo não encontrado'); }
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.end(await readFile(file));

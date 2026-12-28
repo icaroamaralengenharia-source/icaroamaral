@@ -2,6 +2,7 @@ import { site, whatsappUrl } from "./config.mjs?v=20261226-10";
 import {
   PUBLIC_CHAT_PATH, VISITOR_ANSWER_LIMIT, VISITOR_HISTORY_LIMIT, VISITOR_MESSAGE_LIMIT, isVisitorHistory
 } from "./elo-conversa-contrato.mjs?v=cp176-core-hospedado-1";
+import { getQuickReply } from "./elo-respostas-rapidas.mjs?v=a91-elo-fast-1";
 
 const widget = document.getElementById("eloWidget");
 const launcher = document.getElementById("eloLauncher");
@@ -31,6 +32,8 @@ const topics = [
 ];
 let sending = false;
 let history = loadHistory();
+let warmup = null;
+let lastWarmup = -Infinity;
 
 function loadHistory() {
   try {
@@ -82,28 +85,15 @@ function renderConversation() {
   updateOfficeLink();
 }
 
-async function waitForConversationHost(status) {
+function warmConversationHost() {
+  if (warmup || performance.now() - lastWarmup < 300000) return;
+  lastWarmup = performance.now();
   const health = new URL("/api/health", PUBLIC_CHAT_PATH);
-  const until = performance.now() + 90000;
-  while (performance.now() < until) {
-    const remaining = Math.ceil(until - performance.now());
-    try {
-      const response = await fetch(health, {
-        credentials: "omit", cache: "no-store", redirect: "error",
-        headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(Math.min(remaining, 12000))
-      });
-      if (response.ok && response.headers.get("content-type")?.includes("application/json")) {
-        const readiness = await response.json();
-        if (readiness.ok === true && readiness.service === "elo-visitante") return;
-      }
-    } catch {
-      // A hospedagem pode estar ligando o serviço após um período sem uso.
-    }
-    status.textContent = "Aguardando o ELO iniciar…";
-    await new Promise(resolve => setTimeout(resolve, 2200));
-  }
-  throw new Error("O serviço de conversa ainda está iniciando.");
+  // Uma tentativa ao abrir, em segundo plano. Nunca bloqueia o envio da pergunta.
+  warmup = fetch(health, {
+    credentials: "omit", cache: "no-store", redirect: "error",
+    headers: { Accept: "application/json" }, signal: AbortSignal.timeout(12000)
+  }).catch(() => {}).finally(() => { warmup = null; });
 }
 
 async function sendMessage() {
@@ -120,36 +110,45 @@ async function sendMessage() {
   input.readOnly = true;
   input.value = "";
   const visitor = appendMessage("user", message);
-  const pending = appendMessage("assistant", "Respondendo…");
-  pending.querySelector("p").setAttribute("role", "status");
+  let pending = null;
+  let statusTimer = null;
   try {
-    const status = pending.querySelector("p");
-    await waitForConversationHost(status);
-    status.textContent = "Respondendo…";
-    const response = await fetch(PUBLIC_CHAT_PATH, {
-      method: "POST",
-      credentials: "omit",
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(45000),
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ message, history })
-    });
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    const result = await response.json();
-    if (result.ok !== true || typeof result.answer !== "string" || !result.answer.trim() ||
-        result.answer.length > VISITOR_ANSWER_LIMIT) throw new Error("Resposta inválida.");
-    pending.querySelector("p").textContent = result.answer;
-    pending.querySelector("p").removeAttribute("role");
-    history = [...history, { role: "user", content: message }, { role: "assistant", content: result.answer }]
+    let answer = getQuickReply(message, history, window.location.pathname);
+    if (!answer) {
+      pending = appendMessage("assistant", "Respondendo…");
+      const status = pending.querySelector("p");
+      status.setAttribute("role", "status");
+      statusTimer = setTimeout(() => {
+        status.textContent = "A resposta está demorando. Você também pode falar com o escritório pelo WhatsApp abaixo.";
+      }, 8000);
+      const response = await fetch(PUBLIC_CHAT_PATH, {
+        method: "POST", credentials: "omit", cache: "no-store", redirect: "error",
+        signal: AbortSignal.timeout(30000),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ message, history })
+      });
+      if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) throw new Error("Resposta indisponível.");
+      const result = await response.json();
+      if (result.ok !== true) throw new Error("Resposta inválida.");
+      answer = result.answer;
+    }
+    if (typeof answer !== "string" || !answer.trim() || answer.length > VISITOR_ANSWER_LIMIT) throw new Error("Resposta inválida.");
+    if (pending) {
+      pending.querySelector("p").textContent = answer;
+      pending.querySelector("p").removeAttribute("role");
+    } else appendMessage("assistant", answer);
+    history = [...history, { role: "user", content: message }, { role: "assistant", content: answer }]
       .slice(-VISITOR_HISTORY_LIMIT);
     saveHistory();
     updateOfficeLink();
   } catch {
     visitor.remove();
-    pending.querySelector("p").textContent = "O ELO está indisponível agora. Sua mensagem ficou no campo para tentar de novo.";
+    const failure = pending || appendMessage("assistant", "");
+    failure.querySelector("p").textContent = "O atendimento automático está demorando ou indisponível. Sua pergunta voltou ao campo para tentar novamente. Você também pode usar “Falar com o escritório” pelo WhatsApp.";
+    failure.querySelector("p").removeAttribute("role");
     input.value = message;
   } finally {
+    clearTimeout(statusTimer);
     sending = false;
     form.removeAttribute("aria-busy");
     submit.disabled = false;
@@ -220,6 +219,7 @@ function openPanel(updateHistory = true) {
   syncPanelMode();
   if (updateHistory) enterPanelHistory();
   title.focus({ preventScroll: true });
+  warmConversationHost();
 }
 
 function closePanel(restoreFocus = true, updateHistory = true) {
