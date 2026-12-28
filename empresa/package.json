@@ -6,6 +6,6 @@
   "scripts": {
     "build": "node build.mjs",
     "preview": "node preview.mjs",
-    "check": "node --check app.mjs && node --check elo-widget.mjs && node --check elo-respostas-rapidas.mjs && node --check elo-lisa-loja.mjs && node --check lisa-core.mjs && node --check lisa-social.mjs && node --check lisa-loja-fatos.mjs && node --check email-contact.mjs && node --check email-markup.mjs && node --check config.mjs && node --check seo-content.mjs && node --check seo-render.mjs && node --check store-catalog.mjs && node --check store-render.mjs && node --check store.mjs && node --check preview.mjs && node --check build.mjs"
+    "check": "node --check app.mjs && node --check elo-widget.mjs && node --check elo-respostas-rapidas.mjs && node --check elo-lisa-loja.mjs && node --check lisa-core.mjs && node --check lisa-social.mjs && node --check lisa-loja-fatos.mjs && node --check elo-visitante-motor.mjs && node --check email-contact.mjs && node --check email-markup.mjs && node --check config.mjs && node --check seo-content.mjs && node --check seo-render.mjs && node --check store-catalog.mjs && node --check store-render.mjs && node --check store.mjs && node --check preview.mjs && node --check build.mjs"
   }
 }

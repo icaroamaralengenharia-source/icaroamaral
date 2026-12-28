@@ -1,5 +1,5 @@
 import { getQuickReply } from './elo-respostas-rapidas.mjs?v=a91-elo-fast-1';
-import { classifyStoreSocial } from './lisa-social.mjs?v=a91-lisa-5000-1';
+import { classifyStoreSocial } from './lisa-social.mjs?v=a91-lisa-100k-1';
 import { contact, services } from './config.mjs?v=20261226-10';
 import { storeCatalog, storePath } from './store-catalog.mjs?v=a91-store-launch-1';
 
@@ -78,12 +78,23 @@ const wideAllows = (text, words, required, limit = 65) => {
   if (!allowed) { allowed = vocabulary(wideCommon + ' ' + wideFiller + ' ' + words); wideVocabularyCache.set(words, allowed); }
   return tokens.length > 0 && tokens.length <= limit && tokens.every(token => allowed.has(token)) && required.every(pattern => pattern.test(text));
 };
-const prepareQuestion = message => stripGreeting(normalize(message))
-  .replace(/\b(?:qto|qnto)\b/g, 'quanto').replace(/\bvlr\b/g, 'valor').replace(/\b(?:pcte|pcto)\b/g, 'pacote')
-  .replace(/\bvc\b/g, 'voce').replace(/\bpfv\b/g, 'por favor').replace(/\bqaul\b/g, 'qual')
-  .replace(/\bprogetos?\b/g, match => match.endsWith('s') ? 'projetos' : 'projeto')
-  .replace(/\bta\b/g, 'esta').replace(/\bto\b/g, 'estou')
-  .replace(/^(?:estou consultando a loja e queria saber|antes de pedir uma proposta a a91|pode esclarecer esta duvida do catalogo)\s+/, '');
+// Retira só enquadramentos informativos completos e ancorados. Não remove texto
+// livre depois de uma palavra-chave, nem elimina outro objetivo do pedido.
+const informationPrefix = /^(?:(?:eu )?gostaria de confirmar uma informacao|me ajud[ae] com (?:esta|essa) duvida(?: da a91)?|antes de (?:procurar o escritorio|pedir uma proposta(?: a a91)?) (?:eu )?queria saber|antes de pedir uma proposta a a91|estou (?:olhando as opcoes do site|consultando a loja e queria saber)|(?:voce )?pode esclarecer (?:para mim|esta duvida do catalogo)|minha duvida sobre o atendimento e esta|no contexto do atendimento(?: da a91)?|quero organizar meu pedido ao escritorio|estou com (?:esta|essa) pergunta|(?:voce )?consegue esclarecer|(?:voce )?poderia me responder esta questao do atendimento|no atendimento comercial|tenho uma duvida antes de pedir proposta)\s+/;
+const informationSuffix = /\s+(?:pode me explicar por aqui|queria entender antes de seguir|fico no aguardo da explicacao|e isso que estou tentando entender|pode orientar meu proximo contato com o escritorio)$/;
+function prepareQuestion(message) {
+  let text = normalize(message)
+    .replace(/\b(?:qto|qnto)\b/g, 'quanto').replace(/\bvlr\b/g, 'valor').replace(/\b(?:pcte|pcto)\b/g, 'pacote')
+    .replace(/\bvcs\b/g, 'voces').replace(/\bvc\b/g, 'voce').replace(/\bpfv\b/g, 'por favor').replace(/\bqaul\b/g, 'qual')
+    .replace(/\b(?:projs|progetos)\b/g, 'projetos').replace(/\b(?:proj|progeto)\b/g, 'projeto')
+    .replace(/\beh\b/g, 'e').replace(/\bta\b/g, 'esta').replace(/\bto\b/g, 'estou');
+  for (let count = 0; count < 8; count++) {
+    const next = stripGreeting(text).replace(/^(?:por favor|por gentileza|com licenca)\s+/, '').replace(informationPrefix, '').replace(informationSuffix, '').trim();
+    if (next === text) break;
+    text = next;
+  }
+  return text;
+}
 const widePriceWords = 'preco precos precinho valor valores custo custa custam custando sai fica cobrando cobra cobram investimento inicial iniciais inicial entrada partida anunciado anunciada anunciado anuncios publicado publicada publicados anunciado anuncia anunciam publicacao disponivel disponibilizado valor anunciado confirmar confirma confirme consultar confira queria por inteiro todo quatro arquitetonico estrutural eletrico hidrossanitario disciplinas disciplina isolado isolada separado separada individual inteiro';
 const wideProduct = text => wideAllows(text, widePriceWords, [], 55);
 const wideBarePrice = text => priceRequest(text) || /\b(?:investimento|precinho|cobrando)\b/.test(text);
@@ -174,7 +185,7 @@ export function resolveStoreFacts(message, history = [], pagePath = '') {
   const text = prepareQuestion(message);
   if (!text) return null;
   if (/^(?:nao|nunca) (?:informe|informar|explique|explicar|fale|falar|mande|envie|mostre|diga|passe|passa|responda)\b/.test(text)) return null;
-  if (/\b(?:whatsapp|zap|telefone|celular|email|e mail|correio eletronico)\b/.test(text) && /\b(?:cliente|clientes|comprador|compradora|compradores|compradoras|outro|outra|terceiro|terceiros|anterior)\b/.test(text)) return null;
+  if (/\b(?:contatos?|whatsapp|zap|telefone|celular|email|e mail|correio eletronico)\b/.test(text) && /\b(?:cliente|clientes|comprador|compradora|compradores|compradoras|outro|outra|terceiro|terceiros|anterior)\b/.test(text)) return null;
   if (/\b(?:nao|nunca) (?:quero|preciso|procuro|desejo)\b|\b(?:esquece|descartei|em vez de|troque o assunto)\b|\bdeixe\b.{0,30}\bpara depois\b/.test(text)) return null;
   const expanded = expandedFacts(text, lookupHistory, pagePath);
   if (expanded) return expanded;
