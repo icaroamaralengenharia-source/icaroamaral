@@ -2,7 +2,7 @@ import { site, whatsappUrl } from "./config.mjs?v=20261226-10";
 import {
   PUBLIC_CHAT_PATH, VISITOR_ANSWER_LIMIT, VISITOR_HISTORY_LIMIT, VISITOR_MESSAGE_LIMIT, isVisitorHistory
 } from "./elo-conversa-contrato.mjs?v=cp176-core-hospedado-1";
-import { getQuickReply } from "./elo-respostas-rapidas.mjs?v=a91-elo-fast-1";
+import { resolveLisaStore } from "./elo-lisa-loja.mjs?v=a91-lisa-store-1";
 
 const widget = document.getElementById("eloWidget");
 const launcher = document.getElementById("eloLauncher");
@@ -86,6 +86,7 @@ function renderConversation() {
 }
 
 function warmConversationHost() {
+  if (navigator.onLine === false) return;
   if (warmup || performance.now() - lastWarmup < 300000) return;
   lastWarmup = performance.now();
   const health = new URL("/api/health", PUBLIC_CHAT_PATH);
@@ -113,8 +114,9 @@ async function sendMessage() {
   let pending = null;
   let statusTimer = null;
   try {
-    let answer = getQuickReply(message, history, window.location.pathname);
+    let answer = resolveLisaStore(message, history, window.location.pathname);
     if (!answer) {
+      if (navigator.onLine === false) throw new Error("offline");
       pending = appendMessage("assistant", "Respondendo…");
       const status = pending.querySelector("p");
       status.setAttribute("role", "status");
@@ -141,10 +143,12 @@ async function sendMessage() {
       .slice(-VISITOR_HISTORY_LIMIT);
     saveHistory();
     updateOfficeLink();
-  } catch {
+  } catch (error) {
     visitor.remove();
     const failure = pending || appendMessage("assistant", "");
-    failure.querySelector("p").textContent = "O atendimento automático está demorando ou indisponível. Sua pergunta voltou ao campo para tentar novamente. Você também pode usar “Falar com o escritório” pelo WhatsApp.";
+    failure.querySelector("p").textContent = error?.message === "offline"
+      ? "Esta pergunta precisa da conversa online. Mantive o texto no campo para você tentar quando a conexão voltar."
+      : "O atendimento automático está demorando ou indisponível. Sua pergunta voltou ao campo para tentar novamente. Você também pode usar “Falar com o escritório” pelo WhatsApp.";
     failure.querySelector("p").removeAttribute("role");
     input.value = message;
   } finally {
