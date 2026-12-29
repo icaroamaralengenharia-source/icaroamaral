@@ -1,0 +1,1 @@
+window.AGENTE_SOL_CONFIG=Object.freeze({apiBase:['localhost','127.0.0.1'].includes(location.hostname)?location.origin+'/agentesol/api':'https://agente-sol-api.cottonhero2049.chatgpt.site/agentesol/api'});
