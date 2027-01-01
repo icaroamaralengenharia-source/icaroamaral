@@ -47,9 +47,23 @@ for(const id of ['filter','type-filter','deadline-filter'])$(id).addEventListene
 $('load-more').onclick=()=>{limit+=24;renderRecords();};$('refresh').onclick=()=>consult(true);
 function newQuery(){window.Sol3?.stop();sessionStorage.removeItem('agente-sol-v2');sessionStorage.removeItem('sol3-retomada');localStorage.removeItem('sol3-retomada');controller?.abort();generation++;active=null;session=null;records=[];allRecords=[];$('city-input').value='';$('workspace').hidden=true;$('welcome').hidden=false;$('clear-city').hidden=true;document.body.classList.remove('compact');error('');setBusy(false);$('city-input').focus();}
 $('new-query').onclick=newQuery;$('clear-city').onclick=newQuery;
-function download(content,type,name){const url=URL.createObjectURL(new Blob([content],{type}));const a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function download(content,type,name){const url=URL.createObjectURL(new Blob([content],{type}));const a=el('a');a.href=url;a.download=name;a.hidden=true;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 const htmlEscape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function configureReportLink(a,format,data){a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';a.setAttribute('download','agente-sol.'+format);a.href=reportURL(format,data)||'#';a.onclick=event=>{const href=reportURL(format,data);if(!href){event.preventDefault();error('Nenhum relatório disponível para esta sessão. Faça uma consulta antes de baixar.');return}a.href=href};}
+function configureReportLink(a,format,data){
+ const originalText=a.textContent;a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';a.setAttribute('download','agente-sol.'+format);a.href=reportURL(format,data)||'#';
+ a.onclick=async event=>{
+  // Salvar usa uma segunda ativação explícita, compatível com navegadores que
+  // exigem gesto do usuário depois da preparação assíncrona do relatório.
+  if(a.dataset.fileReady==='true')return;
+  event.preventDefault();if(a.getAttribute('aria-busy')==='true')return;
+  if(!reportURL(format,data)){error('Nenhum relatório disponível para esta sessão. Faça uma consulta antes de baixar.');return}
+  a.setAttribute('aria-busy','true');a.textContent='Preparando '+format.toUpperCase()+'…';
+  try{const file=await downloadReport(format,data);if(!file){a.textContent=originalText;return}a.href=file.href;a.download=file.name;a.dataset.fileReady='true';a.textContent='Salvar '+format.toUpperCase();a.setAttribute('aria-label','Salvar '+format.toUpperCase()+' pronto');
+   setTimeout(()=>{URL.revokeObjectURL(file.href);if(a.isConnected&&a.href===file.href){delete a.dataset.fileReady;a.href=reportURL(format,data)||'#';a.textContent=originalText;a.removeAttribute('aria-label')}},300000);
+  }finally{a.removeAttribute('aria-busy')}
+ };
+}
+
 for(const format of ['csv','html','xlsx','pdf'])configureReportLink($('export-'+format),format);
 
 const hour=new Date().getHours();$('greeting').textContent='Agente Sol — Olá, '+(hour>=5&&hour<12?'bom dia':hour>=12&&hour<18?'boa tarde':'boa noite')+'!';
@@ -61,7 +75,13 @@ function appendProgress(event,data){if(!progressBox){progressBox=message('');pro
 cancelButton.onclick=()=>{generation++;controller?.abort();$('progress').hidden=true;setBusy(false);message('Consulta cancelada. Você pode tentar novamente ou escolher outra cidade.');};
 
 function reportURL(format,data=lastData){const item=(data?.downloads||[]).find(d=>d.format===format||d.url?.includes('format='+format));if(!item)return '';const url=new URL(item.url,API);if(url.origin!==new URL(API).origin)return '';url.searchParams.set('q',$('filter').value);url.searchParams.set('tipo',$('type-filter').value);url.searchParams.set('dias',$('deadline-filter').value);return url.href;}
-async function downloadReport(format,data=lastData){const href=reportURL(format,data);if(!href){error('Nenhum relatório disponível para esta sessão. Faça uma consulta antes de baixar.');return;}try{const response=await fetch(href);if(!response.ok){let detail;try{detail=await response.json();}catch{}throw Error(detail?.error||'Não foi possível gerar o relatório.');}const blob=await response.blob(),u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download='agente-sol-'+active.codigo_ibge+'.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);}catch(e){error(e.message);}}
+async function downloadReport(format,data=lastData){
+ const href=reportURL(format,data);if(!href){error('Nenhum relatório disponível para esta sessão. Faça uma consulta antes de baixar.');return null}
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),45000);
+ try{const response=await fetch(href,{signal:abort.signal});if(!response.ok){let detail;try{detail=await response.json()}catch{}throw Error(detail?.error||'Não foi possível gerar o relatório.')}const blob=await response.blob();return {href:URL.createObjectURL(blob),name:'agente-sol-'+(data?.codigo_ibge||active.codigo_ibge)+'.'+format}}
+ catch(e){error(e.name==='AbortError'?'O relatório não ficou pronto no prazo. Tente novamente ou reduza os filtros.':e.message);return null}finally{clearTimeout(timer)}
+}
+
 function renderConversationTools(box,data){if(data.downloads?.length){const bar=el('div',undefined,'downloads conversation-downloads');for(const format of ['pdf','xlsx','html','csv']){const b=el('a','Baixar '+format.toUpperCase(),'button outline');configureReportLink(b,format,data);bar.append(b);}box.append(bar);}const brain=data.brilliant_brain;if(brain){const info=el('details');info.append(el('summary','Análise documental · Brilliant Brain'));info.append(el('p',brain.versao+' · '+brain.contratos.length+' de '+brain.total_contratos+' contratos com análise detalhada. '+brain.limitacao));for(const r of brain.contratos.slice(0,80)){const flags=r.indicadores.filter(f=>f.status==='DEMONSTRADO'||f.codigo==='F01');if(!flags.length)continue;info.append(el('h3',r.numero_contrato||r.id));for(const f of flags)info.append(el('p',f.codigo+' · '+f.status+' — '+f.evidencia+' '+f.limitacao));}for(const minuta of brain.minutas_esic){const pre=el('pre',minuta.texto);pre.className='esic';info.append(pre);}box.append(info);}if(brain?.conflitos_excluidos?.length)box.append(el('p',brain.conflitos_excluidos.length+' grupos conflitantes excluídos dos totais. Confira o dossiê e as fontes.','error'));if(data.comparison){box.append(el('p',data.comparison.message,'comparison'));}}
 function saveVisit(data){if(!active||!session)return;try{sessionStorage.setItem('agente-sol-v2',JSON.stringify({active,session,at:Date.now(),messages:[...$('messages').querySelectorAll('.message')].slice(-20).map(m=>({role:m.classList.contains('user')?'user':'agent',text:m.children[1]?.textContent||''}))}));}catch{}}
 async function restoreVisit(){let value;try{value=JSON.parse(sessionStorage.getItem('agente-sol-v2'));}catch{return;}if(!value||Date.now()-value.at>86400000||!/^\d{7}$/.test(value.active?.codigo_ibge))return;active=value.active;session=value.session;generation++;$('welcome').hidden=true;$('workspace').hidden=false;document.body.classList.add('compact');$('city-input').value=active.nome+' — '+active.uf;$('active-city').textContent=$('city-input').value;$('city-status').textContent='Código IBGE '+active.codigo_ibge+' · sessão retomada';$('clear-city').hidden=false;for(const m of value.messages||[])message(m.text,m.role);setBusy(true);try{const r=await fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo_ibge:active.codigo_ibge,sessao_id:session,mensagem:'Retome os dados da consulta anterior.',use_ai:false})});const data=await r.json();if(!r.ok)throw Error(data.error||'Sessão expirada.');applyResult(data,true);}catch(e){error(e.message+' Use Consultar agora para recomeçar.');}finally{setBusy(false);}}
