@@ -9,18 +9,24 @@ const maxBodyBytes = 64 * 1024;
 const providerErrorCodes = new Set([
   "invalid_api_key", "insufficient_quota", "rate_limit_exceeded",
   "model_not_found", "unsupported_parameter", "unsupported_value",
-  "invalid_request_error", "context_length_exceeded"
+  "invalid_request_error", "context_length_exceeded",
+  "billing_not_active", "credit_balance_exhausted", "api_key_spend_limit_exceeded",
+  "project_spend_limit_exceeded", "organization_spend_limit_exceeded",
+  "organization_usage_limit_exceeded", "slow_down", "flex_unavailable"
 ]);
 
 // Public diagnostics contain only fixed categories, numeric HTTP status and
 // enumerated provider codes. Never include error messages, inputs or credentials.
-function safeDiagnostic(category, upstreamStatus, providerCode) {
+function safeDiagnostic(category, upstreamStatus, providerCode, retryAfterSeconds) {
   const result = { category };
   if (Number.isInteger(upstreamStatus) && upstreamStatus >= 100 && upstreamStatus <= 599) {
     result.upstreamStatus = upstreamStatus;
   }
   if (typeof providerCode === "string" && providerErrorCodes.has(providerCode)) {
     result.providerCode = providerCode;
+  }
+  if (Number.isInteger(retryAfterSeconds) && retryAfterSeconds >= 0 && retryAfterSeconds <= 86400) {
+    result.retryAfterSeconds = retryAfterSeconds;
   }
   return result;
 }
@@ -38,12 +44,24 @@ async function providerFailure(response) {
     // A non-JSON or unreadable provider error must not replace its HTTP status.
   }
   const status = response.status;
+  const quotaCodes = ["insufficient_quota", "credit_balance_exhausted", "api_key_spend_limit_exceeded",
+    "project_spend_limit_exceeded", "organization_spend_limit_exceeded", "organization_usage_limit_exceeded"];
   const category = status === 401 || status === 403 ? "provider_auth"
-    : status === 429 ? code === "insufficient_quota" ? "provider_quota"
-      : code === "rate_limit_exceeded" ? "provider_rate_limit" : "provider_limit"
+    : status === 429 ? code === "billing_not_active" ? "provider_billing"
+      : quotaCodes.includes(code) ? "provider_quota"
+      : ["rate_limit_exceeded", "slow_down"].includes(code) ? "provider_rate_limit"
+      : code === "flex_unavailable" ? "provider_capacity" : "provider_limit"
     : [400, 404, 422].includes(status) ? "provider_request"
     : status >= 500 ? "provider_unavailable" : "provider_http";
-  return safeDiagnostic(category, status, code);
+  let retryAfterSeconds;
+  const milliseconds = response.headers?.get?.("retry-after-ms");
+  const seconds = response.headers?.get?.("retry-after");
+  if (typeof milliseconds === "string" && /^\d+(?:\.\d+)?$/.test(milliseconds.trim())) {
+    retryAfterSeconds = Math.ceil(Number(milliseconds) / 1000);
+  } else if (typeof seconds === "string" && /^\d+(?:\.\d+)?$/.test(seconds.trim())) {
+    retryAfterSeconds = Math.ceil(Number(seconds));
+  }
+  return safeDiagnostic(category, status, code, retryAfterSeconds);
 }
 
 function transportFailure(error) {
