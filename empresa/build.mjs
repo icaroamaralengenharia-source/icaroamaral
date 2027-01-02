@@ -1,10 +1,13 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { site, contact, images, portfolio, services, presentation, paths, publicUrl, whatsappUrl, emailUrl } from './config.mjs';
+import { site, contact, images, services, paths, publicUrl, whatsappUrl, emailUrl } from './config.mjs';
 import { renderEmailContact } from './email-markup.mjs';
 import { companyMeta, companyIntro, companySections, seoPages } from './seo-render.mjs';
 import { storePages } from './store-render.mjs';
-import { storePath, projects, exchangeReference } from './store-catalog.mjs';
+import { storePath } from './store-catalog.mjs';
+import { renderCommercialHome, contactSection, homeJsonLd } from './commercial-render.mjs';
+import { serviceInterests } from './lead-request.mjs';
+import { commercialPages, commercialSitemap, preservedGateMarkup } from './public-routes.mjs';
 
 const root = new URL('./', import.meta.url);
 const escape = value => String(value).replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
@@ -18,11 +21,11 @@ const icon = (type) => {
   };
   return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[type]}</svg>`;
 };
-export function renderPage(isHome, page = null) {
+export function renderPage(isHome, page = null, { commercialPublic=false }={}) {
 const assetBase = page?.assetBase || (isHome ? './' + site.route : './');
-const meta = page || (isHome ? { title: site.title, description: site.description, url: publicUrl } : companyMeta);
+const meta = page || (isHome ? { title: site.title, description: site.description, url: publicUrl, jsonld:homeJsonLd } : companyMeta);
 const asset = relative => assetBase + relative.replace(/^\.\//, '');
-const fontExtension = isHome ? 'ttf' : 'woff2';
+const fontExtension = 'woff2';
 const greeting = whatsappUrl('Olá! Gostaria de conversar sobre um serviço da ' + site.brand + '.');
 const image = (key, variant = 'card') => {
   const item = images[key];
@@ -35,39 +38,7 @@ const image = (key, variant = 'card') => {
     : '(min-width: 1600px) 462px, (min-width: 900px) calc((100vw - 216px) / 3), (min-width: 700px) 636px, calc(100vw - 48px)';
   return `<img src="${escape(asset(item.src))}" srcset="${escape(sourceSet)}" sizes="${sizes}" width="${item.width}" height="${item.height}" alt="${escape(item.alt)}" decoding="async"${variant !== 'card' ? ' loading="lazy"' : ''}>`;
 };
-const cards = services.map(service => `<article class="service-card ${service.image}-card">
-  <div class="card-media">${image(service.image)}</div>
-  <div class="card-content"><h2>${escape(service.title)}</h2><p class="card-context">${escape(service.cardLabel)}</p><ul class="card-service-list">${service.related.map(item => `<li>${escape(item)}</li>`).join('')}</ul>
-  ${isHome ? `<button type="button" class="service-trigger" data-service="${service.id}" aria-haspopup="dialog" aria-controls="serviceModal" aria-label="Detalhes de ${escape(service.title)}"><span class="card-details">Detalhes</span></button>` : `<a class="service-trigger" href="${escape(paths.company + ({ estruturas: 'recuperacao-de-estruturas', arquitetura: 'projetos-arquitetonicos', pericias: 'laudos-tecnicos-e-pericias' })[service.id] + '/')}" aria-label="Detalhes de ${escape(service.title)}"><span class="card-details">Detalhes</span></a>`}</div>
-</article>`).join('\n');
 const galleryData = services.map(service => `<template id="gallery-${service.id}">${service.gallery.map(key => `<figure>${image(key, 'gallery')}<figcaption>${escape(images[key].caption)}</figcaption></figure>`).join('')}</template>`).join('\n');
-const referenceData = presentation.samples.map(sample => `<figure><div class="reference-image">${image(sample.image, 'reference')}</div><figcaption><strong>${escape(images[sample.image].caption)}</strong><span>${escape(sample.kind)}</span></figcaption></figure>`).join('');
-const priceBRL = amount => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(amount);
-const priceOther = amount => '≈ ' + new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(amount / exchangeReference.brlPerUsd) + ' · ≈ ' + new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 5 }).format(amount / exchangeReference.brlPerBtc) + ' BTC';
-const storeHome = `
-    <section class="shop-home-feature" aria-labelledby="shopEntryTitle">
-      <div class="shop-home-copy"><span class="shop-eyebrow">Coleção A91 · Projetos à venda</span><h2 id="shopEntryTitle">Escolha a fachada.<br>Vamos projetar o seu próximo passo.</h2><p>Arquitetônico, estrutural, elétrico e hidrossanitário em um pacote desenvolvido para o seu terreno.</p><p class="shop-home-from">Modelos a partir de <strong>${escape(priceBRL(2490))}</strong></p><div class="shop-home-actions"><a class="shop-button-primary" href="${escape(storePath)}">Escolher meu projeto <span aria-hidden="true">↗</span></a><a class="shop-home-secondary" href="#servicos">Serviços do escritório</a></div><p class="shop-home-note">Valor do projeto, sem construção. Escopo e adaptações confirmados antes da contratação.</p></div>
-      <a class="shop-home-image" href="${escape(storePath + 'residencia-esquina/')}"><img src="${escape(asset('./assets/portfolio-residencia-de-esquina.webp'))}" width="1596" height="985" alt="Residência Esquina: fachada contemporânea com pedra, madeira e vidro, disponível para contratação do pacote A91" decoding="async" fetchpriority="high"><span class="shop-home-image-caption">Residência Esquina <span aria-hidden="true">↗</span></span></a>
-    </section>
-    <section class="shop-home-picks" aria-labelledby="shopPicksTitle"><div class="shop-section-heading"><h2 id="shopPicksTitle">Três formas de começar</h2><a href="${escape(storePath)}">Ver os 11 modelos <span aria-hidden="true">↗</span></a></div><div class="shop-home-picks-grid">${['casa-compacta', 'residencia-jardim', 'residencia-esquina'].map(slug => {
-      const product = projects.find(item => item.slug === slug); const preview = product.previewImages[0];
-      return `<a class="shop-home-pick" href="${escape(storePath + slug + '/')}"><img src="${escape(asset(preview.src))}" srcset="${escape(asset(preview.thumbnail.src))} 720w, ${escape(asset(preview.src))} ${preview.width}w" sizes="(min-width: 900px) 420px, calc(100vw - 48px)" width="${preview.width}" height="${preview.height}" alt="${escape(preview.alt)}" loading="lazy" decoding="async"><div><p class="shop-eyebrow">Pacote completo · ${escape(product.code)}</p><h3>${escape(product.title)}</h3><p class="shop-home-pick-price">A partir de <strong>${escape(priceBRL(product.price.amount))}</strong><small>${escape(priceOther(product.price.amount))}</small></p></div></a>`;
-    }).join('')}</div><p class="shop-home-note">Equivalências indicativas de 27/12/2026. <a href="${escape(storePath)}#cotacoes">Ver cotações e condições</a>. Projetos e imagens protegidos por direitos autorais da A91.</p></section>`;
-const portfolioMarkup = !page && !isHome ? `
-    <section id="projetos" class="seo-section project-portfolio" aria-labelledby="portfolioTitle">
-      <h2 id="portfolioTitle">Projetos</h2>
-      <div class="portfolio-grid">
-${portfolio.map(project => {
-  const src = escape(asset(project.src));
-  return `        <figure>
-          <a href="${src}" aria-label="Ampliar ${escape(project.title)}">
-            <img src="${src}" width="${project.width}" height="${project.height}" alt="${escape(project.alt)}" loading="lazy" decoding="async">
-          </a>
-          <figcaption>${escape(project.title)}</figcaption>
-        </figure>`;
-}).join('\n')}
-      </div>
-    </section>` : '';
 const markup = `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -83,51 +54,35 @@ const markup = `<!doctype html>
   <meta property="og:title" content="${escape(meta.title)}">
   <meta property="og:description" content="${escape(meta.description)}">
   <meta property="og:url" content="${escape(meta.url)}">
-  <meta property="og:image" content="${escape(page?.ogImage || new URL(paths.company + images.architecture.src.replace(/^\.\//, ''), site.origin).href)}">
-  <meta property="og:image:alt" content="${escape(page?.ogImageAlt || images.architecture.alt)}">
+  <meta property="og:image" content="${escape(page?.ogImage || new URL(paths.company + (isHome ? images.building : images.architecture).src.replace(/^\.\//, ''), site.origin).href)}">
+  <meta property="og:image:alt" content="${escape(page?.ogImageAlt || (isHome ? images.building : images.architecture).alt)}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="${asset('./favicon.svg')}?v=20261226-10" type="image/svg+xml">
   <link rel="preload" href="${asset('./fonts/inter-300.' + fontExtension)}" as="font" type="font/${fontExtension}" crossorigin>
-  <link rel="preload" href="${asset('./fonts/montserrat-300.' + fontExtension)}" as="font" type="font/${fontExtension}" crossorigin>
-  <link rel="stylesheet" href="${asset('./fonts/' + (isHome ? 'fonts.css' : 'optimized.css'))}">
+  <link rel="preload" href="${asset('./fonts/montserrat-400.' + fontExtension)}" as="font" type="font/${fontExtension}" crossorigin>
+  <link rel="stylesheet" href="${asset('./fonts/optimized.css')}">
   <link rel="stylesheet" href="${asset('./styles.css')}?v=20261226-5">
   <link rel="stylesheet" href="${asset('./business-card.css')}?v=20261226-8">
   <link rel="stylesheet" href="${asset('./elo-widget.css')}?v=cp176-mobile-fullscreen-1">
   <link rel="stylesheet" href="${asset('./email-contact.css')}?v=20261226-10">${!page || page.shop ? `\n  <link rel="stylesheet" href="${asset('./store.css')}?v=a91-store-launch-1">` : ''}
   ${!isHome ? `<link rel="stylesheet" href="${asset('./seo.css')}?v=20261226-11">` : ''}${!page ? `
   <link rel="stylesheet" href="${asset('./portfolio.css')}?v=portfolio-a91-1">` : ''}
-  <script type="module" src="${asset('./app.mjs')}?v=20261226-10"></script>
+  <link rel="stylesheet" href="${asset('./commercial.css')}?v=a91-commercial-review-1">
+  <script type="module" src="${asset('./app.mjs')}?v=a91-commercial-review-1"></script>
   <script type="module" src="${asset('./elo-widget.mjs')}?v=a91-lisa-100k-1"></script>
   <script type="module" src="${asset('./email-contact.mjs')}?v=20261226-10"></script>${page?.shop ? `\n  <script type="module" src="${asset('./store.mjs')}?v=a91-store-launch-1"></script>` : ''}
-  ${meta.jsonld ? `<script type="application/ld+json">${JSON.stringify(meta.jsonld).replace(/</g, '\\u003c')}</script>` : ''}
+  ${meta.jsonld ? `<script type="application/ld+json">${JSON.stringify(meta.jsonld).replace(/</g, '\\u003c')}</script>` : ''}${commercialPublic ? '' : preservedGateMarkup(new URL(meta.url).pathname)}
 </head>
 <body class="mar-page${page ? ' seo-subpage' : isHome ? '' : ' company-page'}${page?.shop ? ' shop-page' : ''}">
   <div class="mar-site-content">
   <div class="top-skyline" aria-hidden="true"><img src="${asset('./assets/panorama-arquitetonico-1536.webp')}" srcset="${asset('./assets/panorama-arquitetonico-768.webp')} 768w, ${asset('./assets/panorama-arquitetonico-1536.webp')} 1536w" sizes="(min-width: 1286px) 900px, (min-width: 600px) 70vw, 100vw" width="1536" height="512" alt="" decoding="async"></div>
   <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
   <header class="mar-header">
-    <a class="brand-home" href="${escape(page?.brandHome || (page ? paths.company : paths.home))}" aria-label="${escape(site.brand)} — início">${page ? `<p class="brand-mark">${escape(site.shortName)}</p>` : `<h1>${escape(site.shortName)}</h1>`}<p class="brand-subtitle">Engenharia &amp; Arquitetura</p>${page ? '' : `<p id="introTitle" class="brand-tagline">${escape(presentation.headline)}</p>`}</a>
+    <a class="brand-home" href="${escape(paths.home)}" aria-label="${escape(site.brand)} — início"><p class="brand-mark">${escape(site.shortName)}</p><p class="brand-subtitle">Engenharia &amp; Arquitetura</p></a>
+    <nav class="commercial-nav" aria-label="Navegação principal"><a href="${paths.home}#servicos">Serviços</a><a href="${paths.company}">Empresa</a><a href="${storePath}">Projetos residenciais</a><a class="commercial-nav-contact" href="${paths.home}#contato" data-open-contact aria-haspopup="dialog" aria-controls="contactModal">Contato</a></nav>
   </header>
   <main id="conteudo" class="mar-main">
-    ${page ? page.body : `
-    <section class="mar-intro" aria-labelledby="introTitle">
-      <div class="intro-actions"><a class="button-primary" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a><a class="portfolio-link" href="${escape(storePath)}">Projetos à venda</a></div>
-    </section>
-    ${storeHome}
-    <section id="servicos" aria-label="Serviços principais"><div class="service-grid">${cards}</div></section>
-    ${!isHome ? companyIntro : ''}
-    <section id="sobre" class="about-section" aria-labelledby="aboutTitle">
-      <div class="about-copy"><span class="eyebrow">${escape(presentation.officeName)}</span><h2 id="aboutTitle">${escape(presentation.officeTitle)}</h2><p>${escape(presentation.introduction)}</p><p>${escape(presentation.nextStep)}</p><p class="about-location">${escape(presentation.serviceArea)}</p>${isHome ? `<a class="text-link" href="${escape(paths.company)}">Serviços e guias do escritório</a>` : ''}</div>
-    </section>${portfolioMarkup}
-    <section id="referencias" class="reference-section" aria-label="Imagens de arquitetura e construção">
-      <div class="reference-grid">${referenceData}</div>
-    </section>
-    ${!isHome ? companySections : ''}
-    <section id="contato" class="final-contact" aria-labelledby="finalContactTitle">
-      <h2 id="finalContactTitle">Conte o que você precisa</h2><p>Fale sobre seu projeto, sua obra ou uma avaliação técnica. Escolha o contato direto ou detalhe sua solicitação.</p>
-      <div class="contact-actions"><a class="button-primary" href="${escape(greeting)}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a><button class="text-link contact-form-trigger" type="button" data-open-contact aria-haspopup="dialog" aria-controls="contactModal">Prefiro detalhar minha solicitação</button></div>
-    </section>
-    `}
+    ${page ? page.body : isHome ? renderCommercialHome(asset) : `<header class="company-commercial-hero"><p class="eyebrow">O escritório</p><h1>A91 — Engenharia &amp; Arquitetura</h1><p>Serviços técnicos para acompanhar obras, avaliar edificações e apoiar decisões.</p></header>${companyIntro}${companySections}${contactSection()}`}
   </main>
   <footer class="mar-footer">
     <div class="footer-drawing"><img src="${asset('./assets/panorama-arquitetonico-1536.webp')}" srcset="${asset('./assets/panorama-arquitetonico-768.webp')} 768w, ${asset('./assets/panorama-arquitetonico-1536.webp')} 1536w" sizes="(min-width: 1520px) 1440px, (min-width: 600px) calc(100vw - 80px), 100vw" alt="" width="1536" height="512" loading="lazy" decoding="async" aria-hidden="true"></div>
@@ -136,9 +91,9 @@ const markup = `<!doctype html>
   </footer>
   </div>
   <aside class="contact-shortcuts" aria-label="Atalhos de contato">
-    <button type="button" class="shortcut" id="generalContact" aria-label="Ajuda e contato" aria-haspopup="dialog" aria-controls="contactModal">${icon('message')}<span class="tooltip">Ajuda / Contato</span></button>
-    <a class="shortcut" id="emailContact" href="${escape(emailUrl)}" aria-label="Opções de e-mail para ${escape(contact.email)}" aria-haspopup="dialog" aria-controls="emailModal">${icon('mail')}<span class="tooltip">E-mail</span></a>
-    <a class="shortcut" href="${escape(whatsappUrl())}" target="_blank" rel="noopener noreferrer" aria-label="Abrir WhatsApp da ${escape(site.shortName)}">${icon('whatsapp')}<span class="tooltip">WhatsApp</span></a>
+    <button type="button" class="shortcut" id="generalContact" aria-label="Ajuda e contato" aria-haspopup="dialog" aria-controls="contactModal">${icon('message')}<span class="shortcut-label">Atendimento</span></button>
+    <a class="shortcut" id="emailContact" href="${escape(emailUrl)}" aria-label="Opções de e-mail para ${escape(contact.email)}" aria-haspopup="dialog" aria-controls="emailModal">${icon('mail')}<span class="shortcut-label">E-mail</span></a>
+    <a class="shortcut" href="${escape(whatsappUrl())}" target="_blank" rel="noopener noreferrer" aria-label="Abrir WhatsApp da ${escape(site.shortName)}">${icon('whatsapp')}<span class="shortcut-label">WhatsApp</span></a>
   </aside>
   <div id="eloWidget" class="elo-widget" hidden>
     <button type="button" id="eloLauncher" class="elo-launcher" aria-label="Conversar com ELO, assistente virtual da ${escape(site.shortName)}" aria-haspopup="dialog" aria-controls="eloPanel" aria-expanded="false">
@@ -161,18 +116,22 @@ const markup = `<!doctype html>
   </dialog>
   <dialog id="contactModal" class="mar-dialog contact-dialog" aria-labelledby="contactTitle" aria-describedby="contactIntro">
     <div class="dialog-shell">
-      <header class="dialog-header"><span class="eyebrow">Atendimento</span><h2 id="contactTitle">Ajuda / Contato</h2><button type="button" class="dialog-close" aria-label="Fechar contato">${icon('close')}</button></header>
+      <header class="dialog-header"><span class="eyebrow">Atendimento A91</span><h2 id="contactTitle">Solicitar avaliação do serviço</h2><button type="button" class="dialog-close" aria-label="Fechar contato">${icon('close')}</button></header>
       <div class="dialog-scroll">
-        <p id="contactIntro" class="service-description">Preencha os dados abaixo para solicitar atendimento.</p>
+        <p id="contactIntro" class="service-description">Conte brevemente sua necessidade. Você revisará a mensagem e fará o envio no WhatsApp.</p>
         <form id="contactForm" novalidate>
-          <div class="field"><label for="name">Nome</label><input id="name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="120" placeholder="Seu nome completo" aria-describedby="nameError"><p id="nameError" class="field-error" hidden></p></div>
-          <div class="field"><label for="contact">E-mail ou WhatsApp</label><input id="contact" name="contact" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="160" placeholder="Seu e-mail ou telefone com DDD" aria-describedby="contactError"><p id="contactError" class="field-error" hidden></p></div>
-          <div class="field"><label for="subject">Assunto</label><select id="subject" name="subject" required aria-describedby="subjectError"><option value="Dúvida Geral">Dúvida Geral</option>${services.map(service => `<option value="${escape(service.title)}">${escape(service.title)}</option>`).join('')}</select><p id="subjectError" class="field-error" hidden></p></div>
-          <div class="field"><label for="message">Mensagem</label><textarea id="message" name="message" rows="3" required minlength="3" maxlength="3000" placeholder="Descreva brevemente sua necessidade..." aria-describedby="messageError"></textarea><p id="messageError" class="field-error" hidden></p></div>
+          <div class="contact-row"><div class="field"><label for="name">Nome</label><input id="name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="120" placeholder="Como podemos chamar você?" aria-describedby="nameError"><p id="nameError" class="field-error" hidden></p></div>
+          <div class="field"><label for="city">Cidade/UF</label><input id="city" name="city" type="text" autocomplete="address-level2" required maxlength="120" placeholder="Ex.: Vitória da Conquista/BA" aria-describedby="cityError"><p id="cityError" class="field-error" hidden></p></div></div>
+          <div class="field"><label for="subject">Serviço de interesse</label><select id="subject" name="subject" required aria-describedby="subjectError">${serviceInterests.map(item => `<option value="${escape(item.id)}"${item.id==='geral'?' selected':''}>${escape(item.label)}</option>`).join('')}</select><p id="subjectError" class="field-error" hidden></p></div>
+          <div class="field"><label for="propertyType">Tipo de imóvel ou obra</label><input id="propertyType" name="propertyType" type="text" required maxlength="120" placeholder="Ex.: casa, condomínio ou obra comercial" aria-describedby="propertyTypeError"><p id="propertyTypeError" class="field-error" hidden></p></div>
+          <div class="field"><label for="message">Breve descrição da necessidade</label><textarea id="message" name="message" rows="3" required minlength="3" maxlength="3000" placeholder="Qual situação você precisa acompanhar ou avaliar?" aria-describedby="messageError"></textarea><p id="messageError" class="field-error" hidden></p></div>
+          <div class="field"><label for="deadline">Prazo desejado <span>(opcional)</span></label><input id="deadline" name="deadline" type="text" maxlength="120" placeholder="Quando pretende realizar o serviço?" aria-describedby="deadlineError"><p id="deadlineError" class="field-error" hidden></p></div>
           <p id="whatsappNote" class="form-note">O WhatsApp será aberto com sua mensagem preenchida. Revise e toque em enviar para concluir.</p>
           <button type="submit" class="button-primary" aria-describedby="whatsappNote">Continuar no WhatsApp</button>
           <p id="contactStatus" class="form-status" role="status" aria-live="polite"></p>
           <a id="whatsappFallback" class="fallback-link" target="_blank" rel="noopener noreferrer" hidden>Abrir mensagem no WhatsApp</a>
+          <button type="button" id="copyRequestMessage" class="request-copy" hidden>Copiar mensagem</button><p id="requestCopyStatus" role="status" aria-live="polite"></p>
+          <div id="requestMessageFallback" hidden><label for="requestMessageText">Mensagem preparada para copiar</label><textarea id="requestMessageText" rows="6" readonly></textarea></div>
         </form>
         <div class="contact-direct"><a href="${escape(whatsappUrl())}" target="_blank" rel="noopener noreferrer">${escape(contact.phone)}</a><a href="${escape(emailUrl)}">${escape(contact.email)}</a></div>
       </div>
@@ -185,23 +144,26 @@ const markup = `<!doctype html>
 `;
 return markup.replace(/[ \t]+$/gm, '');
 }
-export async function buildSite() {
-  await writeFile(new URL('./index.html', root), renderPage(false));
-  await writeFile(new URL('../index.html', root), renderPage(true));
+export async function buildSite({ commercialPublic=false }={}) {
+  const access={commercialPublic};
+  await writeFile(new URL('./index.html', root), renderPage(false,null,access));
+  await writeFile(new URL('../index.html', root), renderPage(true,null,access));
   for (const page of [...seoPages, ...storePages]) {
+    if (!commercialPages.some(allowed=>allowed.route===new URL(page.url).pathname)) throw new Error('Página fora da política comercial: '+page.url);
     const destination = new URL(page.path, root);
     await mkdir(new URL('./', destination), { recursive: true });
-    await writeFile(destination, renderPage(false, page));
+    await writeFile(destination, renderPage(false, page,access));
   }
-  // Atualiza somente as rotas pertencentes à loja; conserva as demais URLs do domínio.
+  // Atualiza as rotas comerciais desta entrega; conserva as demais URLs do domínio.
   const sitemapFile = new URL('../sitemap.xml', root);
   const sitemap = await readFile(sitemapFile, 'utf8');
-  const shopPrefix = new URL(storePath, site.origin).href;
-  const preserved = sitemap.replace(/\s*<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g, (entry, url) => url.startsWith(shopPrefix) ? '' : entry);
-  const entries = storePages.filter(page => !page.noindex).map(page => `  <url>\n    <loc>${escape(page.url)}</loc>\n  </url>`).join('\n');
+  const ownedUrls = new Set(commercialPages.map(page=>new URL(page.route,site.origin).href));
+  const preserved = sitemap.replace(/\s*<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g, (entry, url) => ownedUrls.has(url) ? '' : entry);
+  const entries = commercialPages.map(page=>`  <url>\n    <loc>${escape(new URL(page.route,site.origin).href)}</loc>\n  </url>`).join('\n');
   await writeFile(sitemapFile, preserved.replace(/\s*<\/urlset>/, '\n' + entries + '\n</urlset>'));
+  await writeFile(new URL('./sitemap.xml',root),commercialSitemap());
   console.log('Apresentação pública gerada: ' + fileURLToPath(new URL('../index.html', root)));
   console.log('Rota /empresa/ gerada: ' + fileURLToPath(new URL('./index.html', root)));
   console.log('Loja gerada: ' + fileURLToPath(new URL('../projetos-prontos/index.html', root)));
 }
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await buildSite();
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await buildSite({commercialPublic:process.argv.includes('--public-commercial-approved')});

@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://www.icaroamaral.com.br/</loc>
-  </url>
-  <url>
     <loc>https://www.icaroamaral.com.br/noticias/</loc>
   </url>
   <url>
@@ -16,19 +13,25 @@
     <loc>https://www.icaroamaral.com.br/novidades/posts/workshop-negociacoes-coletivas-construcao-civil-cbic-novembro-2026/</loc>
   </url>
   <url>
+    <loc>https://www.icaroamaral.com.br/</loc>
+  </url>
+  <url>
     <loc>https://www.icaroamaral.com.br/empresa/</loc>
   </url>
   <url>
-    <loc>https://www.icaroamaral.com.br/empresa/recuperacao-de-estruturas/</loc>
+    <loc>https://www.icaroamaral.com.br/empresa/fiscalizacao-de-obras/</loc>
   </url>
   <url>
     <loc>https://www.icaroamaral.com.br/empresa/laudos-tecnicos-e-pericias/</loc>
   </url>
   <url>
+    <loc>https://www.icaroamaral.com.br/empresa/recuperacao-de-estruturas/</loc>
+  </url>
+  <url>
     <loc>https://www.icaroamaral.com.br/empresa/projetos-arquitetonicos/</loc>
   </url>
   <url>
-    <loc>https://www.icaroamaral.com.br/empresa/fiscalizacao-de-obras/</loc>
+    <loc>https://www.icaroamaral.com.br/empresa/projetos-estruturais/</loc>
   </url>
   <url>
     <loc>https://www.icaroamaral.com.br/empresa/execucao-de-obras-e-construcao/</loc>
@@ -37,7 +40,7 @@
     <loc>https://www.icaroamaral.com.br/empresa/reformas-e-retrofit/</loc>
   </url>
   <url>
-    <loc>https://www.icaroamaral.com.br/empresa/projetos-estruturais/</loc>
+    <loc>https://www.icaroamaral.com.br/empresa/apresentacao/</loc>
   </url>
   <url>
     <loc>https://www.icaroamaral.com.br/empresa/artigos/</loc>

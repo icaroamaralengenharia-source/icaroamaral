@@ -1,6 +1,6 @@
 // Conteúdo público da A91. Escopos e entregáveis dependem da proposta contratada.
 const region = 'Vitória da Conquista - BA';
-const nationalCoverage = 'Atendimento em Vitória da Conquista, Jequié e região, com atuação em todo o Brasil conforme o serviço a contratar.';
+const nationalCoverage = 'Atendimento em Vitória da Conquista, Jequié e região. Outras localidades são avaliadas de acordo com o serviço e as condições de atendimento.';
 const sources = {
   creaAssessment: {
     title: 'Crea-SP — avaliação das condições técnicas de edificações',
@@ -53,30 +53,45 @@ export const servicePages = [
   },
   {
     slug: 'laudos-tecnicos-e-pericias',
-    title: 'Laudos e perícias em Vitória da Conquista | A91',
-    description: 'Laudos técnicos, vistorias e perícias de engenharia em Vitória da Conquista e região. Apresente sua necessidade à A91 e solicite uma proposta.',
-    h1: 'Laudos técnicos e perícias de engenharia em ' + region,
-    lead: 'Avaliações técnicas para esclarecer condições construtivas, registrar constatações e apoiar questões de engenharia. A atuação pode envolver laudos, vistorias, perícias judiciais e assistência técnica, conforme o objeto e a contratação. ' + nationalCoverage,
+    title: 'Vistorias e laudos técnicos em Vitória da Conquista | A91',
+    description: 'Vistorias e laudos para infiltrações, fissuras, inconformidades e recebimento de imóveis. Atendimento em Vitória da Conquista, Jequié e região.',
+    h1: 'Vistorias e laudos técnicos em ' + region,
+    lead: 'Infiltrações, fissuras, inconformidades na execução ou dúvidas no recebimento de um imóvel precisam de uma avaliação com objetivo claro. A A91 organiza as constatações e a análise de engenharia para ajudar proprietários, condomínios e empresas a compreender a questão técnica. ' + nationalCoverage,
+    interest: 'laudos',
     sections: [
       {
-        heading: 'Um escopo definido para cada avaliação',
-        paragraphs: ['O serviço começa pela definição da questão técnica, dos elementos a examinar e dos documentos disponíveis. O método, as referências técnicas aplicáveis e a necessidade de exames complementares dependem desse objeto. A proposta deve identificar as normas técnicas aplicáveis, incluindo referências ABNT pertinentes ao trabalho contratado.'],
+        heading: 'Qual situação você precisa esclarecer?',
+        paragraphs: ['O primeiro contato parte do problema percebido e do uso que será dado ao documento técnico. Entre as situações atendidas estão:'],
+        cards: [
+          { title: 'Infiltrações e fissuras', text: 'Registrar as condições observadas e investigar a questão apresentada na edificação.' },
+          { title: 'Qualidade de serviços', text: 'Examinar inconformidades de execução e organizar constatações sobre os serviços avaliados.' },
+          { title: 'Recebimento de imóvel', text: 'Verificar os elementos previstos para a vistoria de entrega e documentar as pendências identificadas.' },
+          { title: 'Questões técnicas e conflitos', text: 'Reunir análise de engenharia para apoiar decisões, inclusive em uma assistência técnica específica.' },
+        ],
       },
       {
-        heading: 'O que pode ser contratado',
-        paragraphs: ['A proposta informa os serviços incluídos, o acesso necessário ao imóvel e os produtos previstos. Entre as possibilidades estão:'],
-        items: ['Vistorias para registro das condições observadas na edificação.', 'Laudos e relatórios técnicos com análise do objeto contratado.', 'Relatórios de qualidade de obras e serviços.', 'Assistência técnica em questões de engenharia e apoio à formulação de quesitos e análise de documentos.'],
+        heading: 'O que será definido na proposta',
+        paragraphs: ['A conversa inicial delimita a questão de engenharia, os ambientes ou elementos a examinar e a finalidade da avaliação. A proposta apresenta o método de trabalho, as referências técnicas pertinentes, os acessos necessários, as etapas e o documento a entregar.'],
+        items: ['Vistoria para registro das condições encontradas.', 'Relatório de qualidade, relatório técnico ou laudo, de acordo com a finalidade do trabalho.', 'Análise dos documentos relacionados ao objeto da avaliação.', 'Assistência técnica, análise de quesitos e documentos quando essa for a necessidade específica.'],
       },
       {
-        heading: 'Documentos e entregáveis',
-        paragraphs: ['O produto pode reunir registros fotográficos, descrição das constatações, análise e conclusões dentro dos limites da avaliação. Informações sobre o imóvel, plantas, histórico de intervenções e documentos relacionados à questão ajudam a definir o trabalho.'],
+        heading: 'Como funciona o atendimento',
+        steps: ['Apresente a cidade, o tipo de imóvel e a questão que deseja esclarecer.', 'Receba a proposta com objetivo, etapas, condições de acesso e entregas.', 'Após a contratação, são realizadas a análise documental e as verificações previstas.', 'Receba o documento técnico com constatações, registros, análise e conclusões correspondentes ao trabalho realizado.'],
+      },
+      {
+        heading: 'Documentos úteis para preparar a avaliação',
+        paragraphs: ['Não é necessário enviar documentos sensíveis na triagem inicial. Informe quais materiais possui; o envio será combinado durante o atendimento.'],
+        items: ['Plantas, projetos e memorial descritivo disponíveis.', 'Histórico do problema e de intervenções anteriores.', 'Registros de manutenção e documentos dos serviços envolvidos.', 'Informações de entrega do imóvel ou documentos relacionados à questão técnica.'],
+      },
+      {
+        heading: 'Limites e atividades adicionais',
+        paragraphs: ['A avaliação se restringe ao objeto, aos elementos acessíveis e às verificações descritas na proposta. Uma fotografia ou uma medição isolada não define a causa de um problema. Ensaios, investigações complementares, abertura de elementos, projeto de intervenção, execução de reparos e retornos ao local exigem previsão na contratação ou ajuste posterior.', 'Vistorias e laudos também atendem necessidades fora de processos judiciais. Em um processo, a perícia judicial depende de nomeação pelo juízo; a assistência técnica é uma atuação específica a definir com o contratante.'],
       },
     ],
     faqs: [
-      { question: 'Qual a diferença entre perito judicial e assistente técnico?', answer: 'O perito judicial é nomeado pelo juízo. O assistente técnico é indicado pela parte. A contratação deve identificar qual atuação é necessária no caso.' },
-      { question: 'Todo atendimento exige uma perícia judicial?', answer: 'Não. Vistorias e laudos podem atender a necessidades técnicas fora de um processo judicial. O objetivo da avaliação orienta o escopo.' },
-      { question: 'O laudo inclui qualquer ensaio ou investigação?', answer: 'Somente o que estiver previsto na contratação. Caso sejam necessárias investigações adicionais, elas devem ser definidas e combinadas com o contratante.' },
-      { question: 'Como solicitar uma proposta de laudo ou vistoria?', answer: 'Informe a cidade, o tipo de imóvel, a questão que precisa esclarecer e os documentos disponíveis. A A91 avalia essas informações para propor o escopo.' },
+      { question: 'Preciso saber o nome do serviço antes de entrar em contato?', answer: 'Não. Descreva o que está acontecendo e o que precisa esclarecer. Essas informações ajudam a definir se a necessidade é de uma vistoria, um relatório, um laudo ou outra atividade técnica.' },
+      { question: 'Posso solicitar uma vistoria antes de receber um apartamento?', answer: 'Sim. Informe a cidade, a etapa da entrega, a previsão de acesso e quais plantas ou memoriais estão disponíveis para organizar a proposta.' },
+      { question: 'Tenho uma questão judicial. Como iniciar o contato?', answer: 'Informe a natureza da questão de engenharia e a etapa do processo. Os documentos e as atividades de uma eventual assistência técnica serão combinados com o responsável pelo atendimento.' },
     ],
     sources: [sources.civilProcedure],
     relatedServices: ['recuperacao-de-estruturas', 'fiscalizacao-de-obras'],
@@ -113,37 +128,44 @@ export const servicePages = [
   },
   {
     slug: 'fiscalizacao-de-obras',
-    title: 'Fiscalização e gestão de obras em Vitória da Conquista | A91',
-    description: 'Fiscalização, acompanhamento e gestão de obras, com controle físico-financeiro em Vitória da Conquista e região. Conheça o serviço da A91 e solicite uma proposta.',
+    title: 'Fiscalização de obras em Vitória da Conquista e Jequié | A91',
+    description: 'Visita técnica pontual, acompanhamento periódico e apoio a registros e quantitativos de obras em Vitória da Conquista, Jequié e região.',
     h1: 'Fiscalização de obras em ' + region,
-    lead: 'Fiscalização e acompanhamento de obras para verificar serviços e organizar informações sobre etapas, prazos e qualidade. A gestão e o controle físico-financeiro relacionam o avanço dos serviços aos valores previstos e realizados, conforme os registros e o escopo contratado. ' + nationalCoverage,
+    lead: 'Acompanhamento técnico para verificar a execução, registrar inconformidades e organizar informações da obra. Para proprietários, condomínios e empresas que precisam de uma visão técnica sobre uma etapa ou sobre o andamento dos serviços. ' + nationalCoverage,
+    interest: 'fiscalizacao',
     sections: [
       {
-        heading: 'Acompanhamento com objetivos claros',
-        paragraphs: ['A proposta identifica a obra, os serviços a acompanhar, os projetos disponíveis e os responsáveis pelas atividades. Com isso, são combinados o fluxo de comunicação, os registros e as verificações previstas.'],
+        heading: 'Três formatos para a necessidade da sua obra',
+        cards: [
+          { title: 'Visita técnica pontual', text: 'Para examinar uma etapa, uma pendência ou uma questão delimitada, com as verificações e o registro definidos antes da visita.' },
+          { title: 'Acompanhamento periódico', text: 'Para acompanhar o avanço dos serviços, com frequência de visitas, comunicação e entregas ajustadas à obra.' },
+          { title: 'Apoio a quantitativos e documentação', text: 'Para conferir quantitativos das etapas acompanhadas e organizar medições, registros e documentos que apoiem as decisões do contratante.' },
+        ],
       },
       {
-        heading: 'O que pode compor o acompanhamento',
-        paragraphs: ['O escopo pode abranger atividades de fiscalização e gestão, com limites e periodicidade definidos para cada obra.'],
-        items: ['Visitas técnicas e registros das etapas acompanhadas.', 'Verificação dos serviços em relação aos projetos e critérios previstos no escopo.', 'Acompanhamento de cronograma, pendências e informações de qualidade.', 'Gestão e acompanhamento de etapas, prazos e custos contratados.'],
+        heading: 'O que será definido na proposta',
+        paragraphs: ['A proposta identifica a obra e as etapas a acompanhar, os projetos de referência e os responsáveis pelas atividades. Também estabelece a frequência de atendimento, as verificações, o fluxo de comunicação e as entregas.'],
+        items: ['Serviços e etapas que serão verificados em relação aos projetos e critérios de referência.', 'Relatórios de visita, registros fotográficos e listas de pendências.', 'Conferência de quantitativos, medições e organização de documentos relacionados às etapas acompanhadas.', 'Acompanhamento de cronograma e controle físico-financeiro, quando incluídos no trabalho.'],
       },
       {
-        heading: 'Gestão e controle físico-financeiro da obra',
-        paragraphs: ['O acompanhamento físico-financeiro compara o andamento das etapas com o orçamento e o cronograma definidos para a obra. Os registros permitem apresentar o que estava previsto, o que foi executado e os valores associados aos serviços acompanhados.', 'O trabalho depende dos projetos, do orçamento de referência, dos contratos e das informações atualizadas da obra. A proposta define como serão organizadas as medições, os registros de serviços, os pagamentos informados e as alterações de escopo.'],
-        items: ['Comparação entre avanço físico previsto e realizado nas etapas acompanhadas.', 'Organização das medições e dos valores correspondentes aos serviços registrados.', 'Acompanhamento dos custos e pagamentos informados em relação ao planejamento contratado.', 'Registro de diferenças, pendências e alterações para apoiar as decisões sobre a obra.'],
+        heading: 'Como funciona o acompanhamento',
+        steps: ['Apresente a cidade, o tipo de obra, a fase atual e a necessidade de acompanhamento.', 'Defina com o escritório o formato de atendimento e receba a proposta.', 'Após a contratação, são realizadas as visitas, as verificações e os registros previstos.', 'Receba as entregas e os apontamentos para tratar pendências com os responsáveis pela obra.'],
       },
       {
-        heading: 'Registros e entregas',
-        paragraphs: ['Relatórios de visita, registros fotográficos, listas de pendências e informações de acompanhamento podem integrar a proposta. Informe a cidade, a fase da obra e os serviços em andamento para definir o formato de atendimento.'],
+        heading: 'Documentos úteis para começar',
+        paragraphs: ['Informe quais documentos estão disponíveis. A seleção e o envio dos arquivos serão combinados no atendimento.'],
+        items: ['Projetos e revisões usados na execução.', 'Cronograma, contratos e descrição dos serviços em andamento.', 'Orçamento de referência, medições e registros de serviços e pagamentos, para acompanhamento físico-financeiro.', 'Relatórios anteriores, fotografias e lista de dúvidas ou pendências.'],
+      },
+      {
+        heading: 'Limites e atividades adicionais',
+        paragraphs: ['A fiscalização cobre as etapas e as verificações previstas na proposta, nos momentos em que o acompanhamento é realizado. A frequência de visitas não equivale à presença diária na obra. Presença contínua, execução dos serviços, compra de materiais, elaboração de projetos, ensaios e outras atividades adicionais precisam de contratação correspondente.', 'A conferência de quantitativos e o acompanhamento físico-financeiro dependem das referências e dos registros disponibilizados. O trabalho organiza diferenças entre o previsto e o realizado; as decisões e responsabilidades dos demais participantes da obra devem estar identificadas na contratação.'],
       },
     ],
     faqs: [
-      { question: 'A fiscalização inclui presença diária na obra?', answer: 'A frequência e o tempo de acompanhamento são definidos na proposta. Visitas periódicas e presença contínua correspondem a escopos diferentes.' },
-      { question: 'Fiscalização e execução são o mesmo serviço?', answer: 'São atividades distintas. A proposta identifica o que será executado ou fiscalizado e as responsabilidades de cada contratação.' },
-      { question: 'Posso contratar acompanhamento para uma obra já iniciada?', answer: 'A solicitação pode ser avaliada conforme a etapa atual, os documentos disponíveis e as condições de acesso à obra.' },
-      { question: 'O acompanhamento inclui relatórios?', answer: 'Os tipos de registro, sua frequência e o conteúdo são definidos na contratação, conforme os objetivos do acompanhamento.' },
-      { question: 'O que significa comparar o previsto com o realizado?', answer: 'É relacionar as etapas e os valores planejados com o avanço e os custos registrados na obra. A comparação depende de uma referência de orçamento e cronograma e das informações disponíveis no período acompanhado.' },
-      { question: 'Quais informações e qual frequência são necessárias para o controle físico-financeiro?', answer: 'Projetos, orçamento, cronograma, contratos, medições e registros de serviços e pagamentos ajudam a organizar o acompanhamento. A periodicidade das visitas, das atualizações e dos relatórios é definida na proposta, conforme a obra e o fluxo de informações combinado.' },
+      { question: 'Posso contratar uma única visita?', answer: 'Sim. A visita pontual atende uma etapa ou questão delimitada. Informe o objetivo e a fase da obra para definir as verificações e a entrega.' },
+      { question: 'A obra já começou. Ainda posso solicitar acompanhamento?', answer: 'Sim. A etapa atual, os documentos disponíveis e as condições de acesso são avaliados para propor o atendimento a partir desse momento.' },
+      { question: 'Como é definida a frequência das visitas?', answer: 'Ela é combinada considerando as etapas que precisam ser acompanhadas, o ritmo da obra e o fluxo de informações. A proposta registra a frequência e as entregas.' },
+      { question: 'O que significa comparar o previsto com o realizado?', answer: 'É relacionar as etapas e os valores de referência com o avanço dos serviços e os custos registrados no período acompanhado.' },
     ],
     sources: [],
     relatedServices: ['recuperacao-de-estruturas', 'projetos-arquitetonicos'],

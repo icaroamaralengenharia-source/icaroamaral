@@ -1,0 +1,56 @@
+name: Publish approved static site
+
+# https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # These existing jobs commit with GITHUB_TOKEN; their pushes do not trigger workflows.
+  workflow_run:
+    workflows: [Atualizar noticias, Atualizar Hunter Licitacoes]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout approved revision
+        uses: actions/checkout@v7.0.1
+        with:
+          lfs: false
+          persist-credentials: false
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Configure Pages
+        uses: actions/configure-pages@v6.0.0
+      - name: Validate commercial scripts
+        run: npm --prefix empresa run check
+      - name: Validate contact message and local events
+        run: node --test empresa/tests/lead-request.test.mjs
+      - name: Build exact public artifact
+        run: node .github/scripts/build-pages.mjs
+      - name: Upload public files only
+        uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: _site
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1

@@ -129,7 +129,7 @@ function priceMarkup(project) {
   const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
   const usd = reference ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' }).format(value / reference.brlPerUsd) : '';
   const btc = reference ? new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 5, maximumFractionDigits: 5 }).format(value / reference.brlPerBtc) : '';
-  return `<div class="shop-price"><span>A partir de</span><strong>${escape(brl)}</strong>${reference ? `<div class="shop-price-conversions" aria-label="Conversões aproximadas"><span>≈ ${escape(usd)}</span><span>≈ ${escape(btc)} BTC</span></div><small>Referências de ${escape(reference.label)}</small>` : ''}</div>`;
+  return `<div class="shop-price"><span>A partir de</span><strong>${escape(brl)}</strong>${reference ? `<details class="shop-price-conversions-secondary"><summary>Referências em USD e BTC</summary><div class="shop-price-conversions" aria-label="Conversões aproximadas"><span>≈ ${escape(usd)}</span><span>≈ ${escape(btc)} BTC</span></div><small>Referências de ${escape(reference.label)} · <a href="${escape(storePath)}#cotacoes">Fontes e condições</a></small></details>` : ''}</div><p class="shop-price-scope">Desenvolvimento e adaptação a partir do modelo. Documentos preparados após a contratação; sem download imediato.</p>`;
 }
 
 function exchangeNote() {

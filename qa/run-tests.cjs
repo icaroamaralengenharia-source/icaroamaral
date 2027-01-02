@@ -1,0 +1,16 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const cp=require('node:child_process');
+const root=path.resolve(__dirname,'..');
+const files=fs.readdirSync(path.join(root,'empresa/tests')).filter(file=>file.endsWith('.test.mjs')).sort().map(file=>'empresa/tests/'+file);
+const env={NODE_ENV:'test'};
+for(const key of ['PATH','Path','SystemRoot','SYSTEMROOT','TEMP','TMP','USERPROFILE','LOCALAPPDATA','APPDATA','COMSPEC']) if(process.env[key]) env[key]=process.env[key];
+const started=Date.now();
+const result=cp.spawnSync(process.execPath,['--require','./qa/runtime-resolution.cjs','--test','--test-concurrency=1','--test-reporter=tap',...files],{cwd:root,env,encoding:'utf8',timeout:120000,maxBuffer:8*1024*1024,windowsHide:true});
+const output=(result.stdout||'')+(result.stderr||'');
+fs.writeFileSync(path.join(root,'qa/tests.tap'),output);
+const summary={status:result.status,durationMs:Date.now()-started,files,totals:output.split(/\r?\n/).filter(line=>/^# (tests|pass|fail|cancelled|skipped|duration_ms) /.test(line))};
+if(result.error) summary.error=result.error.code||result.error.message;
+fs.writeFileSync(path.join(root,'qa/tests-summary.json'),JSON.stringify(summary,null,2)+'\n');
+process.stdout.write(JSON.stringify(summary,null,2)+'\n');
+process.exit(result.status===0?0:1);

@@ -6,14 +6,25 @@ export const site = {
   route: 'empresa/',
   shortName: 'A91',
   brand: officeBrand,
-  title: officeBrand,
-  description: 'Escritório especializado em recuperação estrutural, fiscalização e gestão de obras e projetos de engenharia. Atendimento em todo o Brasil.',
+  title: 'Fiscalização de obras, vistorias e laudos técnicos | A91',
+  description: 'Fiscalização e acompanhamento de obras, vistorias e laudos técnicos em Vitória da Conquista, Jequié e região. Conheça a A91 e solicite a avaliação do serviço.',
 };
 export const contact = {
   phone: '(77) 98121-4968',
   whatsappNumber: '5577981214968',
   whatsappBase: 'https://wa.me/',
   email: 'icaroamaralengenharia@gmail.com',
+};
+// Dados informados pelo responsável. O registro pertence à pessoa física.
+export const responsible = {
+  name: 'Ícaro Amaral',
+  title: 'Engenheiro civil',
+  registrationCouncil: 'CREA-BA',
+  registration: '300016964BA',
+};
+export const serviceArea = {
+  primary: 'Vitória da Conquista, Jequié e região',
+  additional: 'Atendimento em outras localidades avaliado conforme o serviço.',
 };
 export const images = {
   building: {
@@ -113,7 +124,7 @@ export const institutional = {
 };
 export const presentation = {
   headline: 'Fiscalização - Recuperação Estrutural - Execução de Obras - Perícias de Engenharia - Projetos Arquitetônicos e Complementares',
-  serviceArea: 'Atendimento em todo o Brasil',
+  serviceArea: serviceArea.primary + '. ' + serviceArea.additional.replace(/\.$/, ''),
   officeName: site.brand,
   officeTitle: 'O escritório',
   introduction: 'Escritório especializado em recuperação estrutural, fiscalização e gestão de obras.',
