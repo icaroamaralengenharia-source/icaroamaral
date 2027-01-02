@@ -195,10 +195,11 @@ test('robots e sitemaps da prévia não acrescentam áreas privadas', async () =
   }
 });
 
-test('o build aprovado libera apenas os HTMLs comerciais e preserva o gate de sistemas', async () => {
+test('o build padrão conserva o gate nos HTMLs base de início, empresa e sistemas', async () => {
   for (const filename of ['../../index.html', '../index.html']) {
     const html = await readFile(new URL(filename, import.meta.url), 'utf8');
-    assert.doesNotMatch(html, /site-access-gate\.(?:js|css)/);
+    assert.match(html, /<script\b[^>]*src="\/assets\/site-access-gate\.js\?v=20260710-access-v2"[^>]*defer/);
+    assert.match(html, /<link\b[^>]*href="\/assets\/site-access-gate\.css\?v=20260710-access-v2"/);
   }
   const systems = await readFile(new URL('../../sistemas.html', import.meta.url), 'utf8');
   assert.match(systems, /<script\b[^>]*src="\/assets\/site-access-gate\.js\?v=20260710-access-v2"[^>]*defer/);

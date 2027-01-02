@@ -7,6 +7,8 @@ import { site, contact, responsible, serviceArea } from '../config.mjs';
 import { commercialPages, commercialAssetPaths } from '../public-routes.mjs';
 import * as catalogue from '../store-catalog.mjs';
 import { renderPage } from '../build.mjs';
+import { seoPages } from '../seo-render.mjs';
+import { storePages } from '../store-render.mjs';
 
 test('acesso comercial público exige opção explícita; geração padrão conserva bloqueio atual',()=>{
   for(const home of [true,false]) {
@@ -116,15 +118,45 @@ test('os 11 modelos, preços, condições e referências do catálogo permanecem
   }
 });
 
-test('os contatos, responsável e região correspondem às referências confirmadas', () => {
+test('os contatos, privacidade do responsável e região correspondem às referências confirmadas', () => {
   assert.equal(site.origin, 'https://www.icaroamaral.com.br');
   assert.equal(contact.whatsappNumber, '5577981214968');
-  assert.equal(contact.email, 'icaroamaralengenharia@gmail.com');
-  assert.equal(responsible.name, 'Ícaro Amaral');
+  assert.equal(contact.email, '');
+  assert.equal(responsible.name, '');
   assert.equal(responsible.title, 'Engenheiro civil');
   assert.equal(responsible.registrationCouncil, 'CREA-BA');
   assert.equal(responsible.registration, '300016964BA');
   assert.equal(serviceArea.primary, 'Vitória da Conquista, Jequié e região');
+});
+
+test('a geração preserva a identidade A91 e o CREA sem nome, Person ou e-mail público', () => {
+  const pages = [renderPage(true), renderPage(false), ...seoPages.map(page => renderPage(false, page)), ...storePages.map(page => renderPage(false, page))];
+  assert.equal(pages.length, 26);
+  for (const html of pages) {
+    assert.match(html, /A91/);
+    assert.match(html, /wa\.me\/5577981214968/);
+    assert.doesNotMatch(html, /Ícaro Amaral|icaroamaralengenharia@gmail\.com|mailto:|id="emailContact"|id="emailModal"|name="author"/i);
+    assert.doesNotMatch(html, /"@type"\s*:\s*"Person"|"email"\s*:/);
+  }
+  assert.match(pages[0], /CREA-BA 300016964BA/);
+  assert.match(pages[1], /Responsável técnico: engenheiro civil/);
+});
+
+test('os preços em BTC ficam visíveis na home, catálogo e modelos com a referência existente', () => {
+  const home = renderPage(true);
+  const homePrices = [...home.matchAll(/<p class="commercial-project-btc">([\s\S]*?)<\/p>/g)];
+  assert.equal(homePrices.length, 3);
+  for (const match of homePrices) {
+    assert.match(match[1], /≈ [\d.,]+ BTC/);
+    assert.match(match[1], /<time datetime="2026-12-27">27\/12\/2026<\/time>/);
+    assert.match(match[1], /href="\/projetos-prontos\/#cotacoes"/);
+    assert.doesNotMatch(match[1], /<details/);
+  }
+  for (const page of storePages) {
+    const priceCount = [...page.body.matchAll(/<p class="shop-price-btc">/g)].length;
+    assert.equal(priceCount, page.url === new URL(catalogue.storePath, site.origin).href ? 11 : 1, page.path);
+    for (const details of page.body.matchAll(/<details\b[^>]*>[\s\S]*?<\/details>/g)) assert.doesNotMatch(details[0], /shop-price-btc/);
+  }
 });
 
 test('o sitemap comercial tem só as 26 rotas e o sitemap raiz preserva as publicações anteriores', async () => {
@@ -142,11 +174,11 @@ test('o sitemap comercial tem só as 26 rotas e o sitemap raiz preserva as publi
   for (const location of expected) assert.ok(currentLocations.includes(location), location);
 });
 
-test('páginas comerciais aprovadas ficam públicas; a apresentação não publica instruções privadas', () => {
+test('HTML base de início e empresa conserva gate; a apresentação não publica instruções privadas', () => {
   for (const route of ['/', '/empresa/']) {
     const html = documents.get(route);
-    assert.doesNotMatch(html, /site-access-gate\.(?:js|css)/);
-    assert.doesNotMatch(html, /<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/);
+    one(tags(html, 'script').filter(script => /\/assets\/site-access-gate\.js\?v=/.test(script.src || '')), `${route}: um script do gate`);
+    one(tags(html, 'link').filter(link => link.rel === 'stylesheet' && /\/assets\/site-access-gate\.css\?v=/.test(link.href || '')), `${route}: um CSS do gate`);
   }
   for (const [route, html] of documents) {
     assert.doesNotMatch(html, /(?:href|src)=["']\/(?:docs|backend|tests|\.git|api)\//, route);

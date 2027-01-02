@@ -3,6 +3,7 @@ import { createReadStream } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { ACCESS_MODE, requiresAccessTransform, accessTransformedBytes, isRestrictedHtml } from './access-policy.mjs';
 
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 const policyFile = path.join(root, '.github/pages-public-files.json');
@@ -84,17 +85,24 @@ export async function buildPages({ output = '_site', receipt, validateOnly = fal
     const destination = path.join(target, file);
     await mkdir(path.dirname(destination), { recursive: true });
     const before = await sha256(sources[index]);
-    await copyFile(sources[index], destination);
+    let expected = before;
+    if (requiresAccessTransform(file)) {
+      const bytes = accessTransformedBytes(file, await readFile(sources[index]));
+      await writeFile(destination, bytes);
+      expected = createHash('sha256').update(bytes).digest('hex');
+    } else {
+      await copyFile(sources[index], destination);
+    }
     const after = await sha256(destination);
-    if (before !== after) throw new Error('Conteúdo não preservado: ' + file);
-    evidence.push({ file, bytes: (await lstat(destination)).size, sha256: after });
+    if (expected !== after) throw new Error('Conteúdo não corresponde à política de publicação: ' + file);
+    evidence.push({ file, bytes: (await lstat(destination)).size, sha256: after, sourceSha256: before, transformed: before !== after });
   }
   const actualFiles = await listFiles(target);
   if (JSON.stringify(actualFiles) !== JSON.stringify([...files].sort())) throw new Error('O artefato difere da lista explícita.');
-  const result = { status: 'passed', generatedAt: new Date().toISOString(), sourceRevision: process.env.GITHUB_SHA || manifest.sourceRevision, policyBaseline: manifest.sourceRevision, output: target, files: evidence.length, bytes: evidence.reduce((sum, file) => sum + file.bytes, 0), contents: evidence };
+  const result = { status: 'passed', generatedAt: new Date().toISOString(), sourceRevision: process.env.GITHUB_SHA || manifest.sourceRevision, policyBaseline: manifest.sourceRevision, accessMode: ACCESS_MODE, restrictedPages: files.filter(isRestrictedHtml).length, output: target, files: evidence.length, bytes: evidence.reduce((sum, file) => sum + file.bytes, 0), contents: evidence };
   await mkdir(path.dirname(receiptPath), { recursive: true });
   await writeFile(receiptPath, JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
-  return { status: result.status, files: result.files, bytes: result.bytes, output: target, receipt: receiptPath };
+  return { status: result.status, files: result.files, restrictedPages: result.restrictedPages, accessMode: result.accessMode, bytes: result.bytes, output: target, receipt: receiptPath };
 }
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {

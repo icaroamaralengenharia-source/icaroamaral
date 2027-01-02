@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { createPreviewServer } from '../preview-server.mjs';
+import { contact, responsible } from '../config.mjs';
 
 // Executa somente contra a prévia local. WhatsApp e Clipboard são substituídos,
 // e nenhuma navegação ou requisição externa é permitida.
@@ -76,6 +77,20 @@ try {
 
     await page.goto(origin + '/', { waitUntil: 'networkidle' });
     await page.locator('#eloLauncher').waitFor({ state: 'visible' });
+    await check('home privacy, technical registration and three visible BTC references', async () => {
+      assert.equal(responsible.name, '');
+      assert.doesNotMatch(await page.locator('body').textContent(), /Ícaro Amaral/);
+      assert.match(await page.locator('.commercial-person').textContent(), /CREA-BA 300016964BA/);
+      const jsonLd = (await page.locator('script[type="application/ld+json"]').allTextContents()).join('\n');
+      assert.doesNotMatch(jsonLd, /"@type"\s*:\s*"Person"/);
+      const btcPrices = page.locator('.commercial-project-btc');
+      assert.equal(await btcPrices.count(), 3);
+      for (const price of await btcPrices.all()) {
+        assert.equal(await price.isVisible(), true);
+        assert.equal(await price.evaluate(element => element.closest('details')), null);
+        assert.match(await price.textContent(), /≈ [\d.,]+ BTC/);
+      }
+    });
     await check('home contextual CTA and six labelled fields', async () => {
       const cta = page.locator('.commercial-hero [data-open-contact]');
       await cta.click();
@@ -181,12 +196,19 @@ try {
         assert.equal(overlap, false, `${buttons[a].id} and ${buttons[b].id} do not overlap`);
       }
     });
-    await check('email modal Clipboard fallback, Tab and Escape', async () => {
+    await check(contact.email ? 'email modal Clipboard fallback, Tab and Escape' : 'absent office email has no shortcut, modal or empty mailto', async () => {
+      if (!contact.email) {
+        assert.equal(await page.locator('#emailContact, #emailModal, #officeEmailAddress').count(), 0);
+        assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
+        const jsonLd = (await page.locator('script[type="application/ld+json"]').allTextContents()).join('\n');
+        assert.doesNotMatch(jsonLd, /"email"\s*:/);
+        return;
+      }
       await page.locator('#emailContact').click();
       await page.locator('#emailModal').waitFor({ state: 'visible' });
       await page.locator('#copyOfficeEmail').click();
       await page.waitForFunction(() => document.getElementById('emailCopyStatus').textContent.includes('selecionado'));
-      assert.equal(await page.evaluate(() => window.getSelection().toString()), 'icaroamaralengenharia@gmail.com');
+      assert.equal(await page.evaluate(() => window.getSelection().toString()), contact.email);
       await checkTrap('#emailModal');
       await capture('email-modal');
       await page.keyboard.press('Escape');

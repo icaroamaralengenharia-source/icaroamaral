@@ -45,6 +45,8 @@ jobs:
         run: npm --prefix empresa run check
       - name: Validate contact message and local events
         run: node --test empresa/tests/lead-request.test.mjs
+      - name: Validate restricted publication policy
+        run: node --test .github/scripts/access-policy.test.mjs
       - name: Build exact public artifact
         run: node .github/scripts/build-pages.mjs
       - name: Upload public files only

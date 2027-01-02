@@ -122,21 +122,27 @@ function exchangeSnapshot() {
   return { ...reference, label: new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC' }).format(date) };
 }
 
+export function btcPriceMarkup(value, { className = 'shop-price-btc' } = {}) {
+  const reference = exchangeSnapshot();
+  if (!reference || typeof value !== 'number' || !Number.isFinite(value) || value < 0) return '';
+  const btc = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 5, maximumFractionDigits: 5 }).format(value / reference.brlPerBtc);
+  return `<p class="${escape(className)}"><span>≈ ${escape(btc)} BTC</span><small>Ref. <time datetime="${escape(reference.asOf)}">${escape(reference.label)}</time> · <a href="${escape(storePath)}#cotacoes">Cotação e condições</a></small></p>`;
+}
+
 function priceMarkup(project) {
   if (!project.price) return '';
   const reference = exchangeSnapshot();
   const value = project.price.amount;
   const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
   const usd = reference ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' }).format(value / reference.brlPerUsd) : '';
-  const btc = reference ? new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 5, maximumFractionDigits: 5 }).format(value / reference.brlPerBtc) : '';
-  return `<div class="shop-price"><span>A partir de</span><strong>${escape(brl)}</strong>${reference ? `<details class="shop-price-conversions-secondary"><summary>Referências em USD e BTC</summary><div class="shop-price-conversions" aria-label="Conversões aproximadas"><span>≈ ${escape(usd)}</span><span>≈ ${escape(btc)} BTC</span></div><small>Referências de ${escape(reference.label)} · <a href="${escape(storePath)}#cotacoes">Fontes e condições</a></small></details>` : ''}</div><p class="shop-price-scope">Desenvolvimento e adaptação a partir do modelo. Documentos preparados após a contratação; sem download imediato.</p>`;
+  return `<div class="shop-price"><span>A partir de</span><strong>${escape(brl)}</strong>${btcPriceMarkup(value)}${reference ? `<details class="shop-price-conversions-secondary"><summary>Referência em dólar</summary><div class="shop-price-conversions" aria-label="Conversão aproximada em dólar"><span>≈ ${escape(usd)}</span></div><small>Referência de ${escape(reference.label)} · <a href="${escape(storePath)}#cotacoes">Fontes e condições</a></small></details>` : ''}</div><p class="shop-price-scope">Desenvolvimento e adaptação a partir do modelo. Documentos preparados após a contratação; sem download imediato.</p>`;
 }
 
 function exchangeNote() {
   const reference = exchangeSnapshot();
   if (!reference) return '';
   const sources = reference.usdSourceUrl ? `<a href="${escape(reference.usdSourceUrl)}"${external}>OEB · USD</a> e <a href="${escape(reference.sourceUrl)}"${external}>Coinbase · BTC</a>` : `<a href="${escape(reference.sourceUrl)}"${external}>${escape(reference.sourceLabel || 'Fonte das conversões')}</a>`;
-  return `<div id="cotacoes" class="shop-exchange-note"><p>USD e BTC são referências aproximadas de conversão em <time datetime="${escape(reference.asOf)}">${escape(reference.label)}</time>. A proposta e as condições de pagamento são confirmadas em reais.</p><p>Fontes: ${sources}. Os preços iniciais variam conforme o escopo e as adaptações da obra.</p></div>`;
+  return `<div id="cotacoes" class="shop-exchange-note"><p>USD e BTC são referências aproximadas de conversão em <time datetime="${escape(reference.asOf)}">${escape(reference.label)}</time>, sem atualização em tempo real. A proposta e as condições de pagamento são confirmadas em reais.</p><p>Fontes: ${sources}. Os preços iniciais variam conforme o escopo e as adaptações da obra.</p></div>`;
 }
 
 function projectCard(project) {

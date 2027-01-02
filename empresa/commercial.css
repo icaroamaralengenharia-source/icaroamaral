@@ -4,7 +4,7 @@ body.mar-page.modal-open,body.mar-page.elo-fullscreen-open { overflow:hidden; }
 .mar-page .mar-site-content { height:auto;min-height:0;overflow:visible;overscroll-behavior:auto; }
 .mar-page .mar-main,.mar-page .mar-header { width:min(1200px,calc(100% - 64px));max-width:1200px; }
 .mar-page .mar-main { padding:0; }
-.mar-page .mar-header { display:flex;align-items:center;justify-content:space-between;gap:28px;padding:24px 0;border-bottom:1px solid #dce4e7;text-align:left; }
+.mar-page .mar-header { display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px 0;border-bottom:1px solid #dce4e7;text-align:left; }
 .mar-page .mar-header .brand-home { display:block;flex:0 0 auto;max-width:none; }
 .mar-page .mar-header .brand-home .brand-mark { margin:0;color:var(--mar-graphite);font:300 32px/1.15 "Montserrat",Arial,sans-serif;letter-spacing:.24em;text-transform:none; }
 .mar-page .mar-header .brand-home .brand-subtitle { margin:7px 0 0;font:400 10px/1.6 "Montserrat",Arial,sans-serif;letter-spacing:.16em; }
@@ -15,16 +15,16 @@ body.mar-page.modal-open,body.mar-page.elo-fullscreen-open { overflow:hidden; }
 .mar-page .top-skyline { top:90px;opacity:.08; }
 .mar-page .button-primary { min-height:46px;max-width:100%;gap:.45em;padding:12px 19px;border-radius:7px;font-size:14px;font-weight:400;line-height:1.5;letter-spacing:.01em;text-transform:none;white-space:normal;text-align:center; }
 .mar-page :is(.commercial-section,.commercial-needs,.commercial-final,#servicos-detalhados,#sobre) { scroll-margin-top:24px; }
-.mar-page .commercial-hero { display:grid;grid-template-columns:1.14fr .86fr;align-items:center;gap:64px;padding:52px 0 36px; }
-.mar-page .commercial-hero .eyebrow { margin:0 0 20px;font-size:11px;font-weight:500;letter-spacing:.14em;line-height:1.7; }
-.mar-page .commercial-hero h1 { max-width:17ch;margin:0;font:400 clamp(34px,3.7vw,53px)/1.16 "Montserrat",Arial,sans-serif;letter-spacing:-.035em; }
+.mar-page .commercial-hero { display:grid;grid-template-columns:1.2fr .8fr;align-items:start;gap:40px;padding:28px 0 24px; }
+.mar-page .commercial-hero .eyebrow { margin:0 0 12px;font-size:11px;font-weight:500;letter-spacing:.14em;line-height:1.7; }
+.mar-page .commercial-hero h1 { max-width:22ch;margin:0;font:400 clamp(32px,3.1vw,44px)/1.12 "Montserrat",Arial,sans-serif;letter-spacing:-.035em; }
 .mar-page .hero-dot { color:#697e87; }
-.mar-page .commercial-lead { max-width:55ch;margin:23px 0;color:#4b5b63;font-size:17px;line-height:1.8; }
-.mar-page .commercial-hero-actions { display:flex;flex-wrap:wrap;align-items:center;gap:16px 22px; }
+.mar-page .commercial-lead { max-width:58ch;margin:16px 0;color:#4b5b63;font-size:16px;line-height:1.65; }
+.mar-page .commercial-hero-actions { display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px; }
 .mar-page .commercial-secondary { display:inline-flex;min-height:44px;align-items:center;font-size:14px;line-height:1.6; }
-.mar-page .commercial-hero-person { margin:23px 0 0;color:#58666d;font-size:13px; }
+.mar-page .commercial-hero-person { margin:14px 0 0;color:#58666d;font-size:13px; }
 .mar-page .commercial-hero-person span { padding:0 7px; }
-.mar-page .commercial-hero-image { position:relative;margin:0;align-self:stretch;min-height:420px;max-height:520px;overflow:hidden;border-radius:24px;background:#e4e9eb; }
+.mar-page .commercial-hero-image { position:relative;margin:0;align-self:start;height:clamp(300px,27vw,360px);min-height:0;max-height:none;overflow:hidden;border-radius:24px;background:#e4e9eb; }
 .mar-page .commercial-hero-image img { display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%; }
 .mar-page .commercial-hero-image figcaption { position:absolute;bottom:0;left:0;right:0;margin:0;padding:30px 18px 15px;background:linear-gradient(transparent,#121d22d9);color:#fff;font-size:11px;font-weight:400; }
 .mar-page .commercial-image-mark { position:absolute;right:19px;top:17px;padding:6px 10px;border:1px solid #ffffff80;border-radius:5px;background:#ffffffde;color:#26363c;font:400 14px "Montserrat",sans-serif;letter-spacing:.16em; }
@@ -118,16 +118,22 @@ body.mar-page.modal-open,body.mar-page.elo-fullscreen-open { overflow:hidden; }
 .mar-page .shop-price-conversions-secondary { margin-top:9px;font-size:12px; }
 .mar-page .shop-price-conversions-secondary summary { min-height:32px;cursor:pointer; }
 .mar-page .shop-price-scope { margin:10px 0 0;color:var(--mar-muted);font-size:12px;line-height:1.7; }
+.mar-page p:is(.shop-price-btc,.commercial-project-btc) { display:block;margin:6px 0 0;color:#4b626d;line-height:1.55; }
+.mar-page :is(.shop-price-btc,.commercial-project-btc)>span { display:block;font:400 16px/1.5 "Inter",Arial,sans-serif;font-variant-numeric:tabular-nums; }
+.mar-page .commercial-project-btc>span { font-size:14px; }
+.mar-page :is(.shop-price-btc,.commercial-project-btc)>small { display:block;margin-top:2px;color:var(--mar-muted);font:300 11px/1.6 "Inter",Arial,sans-serif; }
+.mar-page :is(.shop-price-btc,.commercial-project-btc)>small a { color:inherit;font-size:inherit;text-decoration:underline;text-underline-offset:3px; }
 .mar-page .mar-footer { margin-top:35px; }
-.mar-page .footer-drawing { max-height:160px;opacity:.65; }
+.mar-page .footer-drawing { width:calc(100% - 40px);max-width:1080px;height:clamp(120px,22vw,260px);max-height:none;margin:0 auto;overflow:visible;opacity:.65; }
+.mar-page .footer-drawing img { display:block;width:100%;height:100%;margin:0;object-fit:contain;object-position:center bottom; }
 .mar-page .commercial-case { padding:24px;border:1px solid #d6e0e4;border-radius:17px;background:#fff; }
 .mar-page .commercial-case dt { margin-top:15px;font-weight:500; }
 .mar-page .commercial-case dd { margin:5px 0;color:var(--mar-muted); }
 .mar-page .commercial-case img { max-width:100%;border-radius:14px; }
 @media (max-width:1000px) {
-  .mar-page .commercial-hero { gap:30px;padding-top:38px; }
-  .mar-page .commercial-hero h1 { font-size:37px; }
-  .mar-page .commercial-hero-image { min-height:390px; }
+  .mar-page .commercial-hero { gap:30px;padding-top:24px; }
+  .mar-page .commercial-hero h1 { font-size:34px; }
+  .mar-page .commercial-hero-image { height:300px;min-height:0; }
   .mar-page .commercial-service-grid { gap:14px; }
   .mar-page .commercial-service { padding:23px 20px; }
   .mar-page .commercial-service h3 { font-size:20px; }
@@ -136,19 +142,19 @@ body.mar-page.modal-open,body.mar-page.elo-fullscreen-open { overflow:hidden; }
 }
 @media (max-width:699px) {
   .mar-page .mar-main,.mar-page .mar-header { width:calc(100% - 40px); }
-  .mar-page .mar-header { flex-wrap:wrap;gap:15px;padding:19px 0 14px; }
+  .mar-page .mar-header { flex-wrap:wrap;gap:12px;padding:14px 0 12px; }
   .mar-page .mar-header .brand-home .brand-mark { font-size:30px; }
   .mar-page .commercial-nav { width:100%;justify-content:space-between;gap:6px 12px; }
   .mar-page .commercial-nav a { font-size:13px; }
   .mar-page .commercial-nav .commercial-nav-contact { padding:6px 10px; }
-  .mar-page .commercial-hero { grid-template-columns:minmax(0,1fr);gap:25px;padding-top:29px; }
-  .mar-page .commercial-hero h1 { max-width:20ch;font-size:35px; }
-  .mar-page .commercial-hero .eyebrow { margin-bottom:16px;font-size:10px;letter-spacing:.1em; }
-  .mar-page .commercial-lead { margin:18px 0;font-size:16px;line-height:1.75; }
+  .mar-page .commercial-hero { grid-template-columns:minmax(0,1fr);gap:20px;padding-top:20px; }
+  .mar-page .commercial-hero h1 { max-width:22ch;font-size:32px; }
+  .mar-page .commercial-hero .eyebrow { margin-bottom:12px;font-size:10px;letter-spacing:.1em; }
+  .mar-page .commercial-lead { margin:16px 0;font-size:16px;line-height:1.65; }
   .mar-page .commercial-hero-actions { flex-direction:column;align-items:stretch;gap:9px; }
   .mar-page .commercial-secondary { justify-content:center;font-size:13px; }
-  .mar-page .commercial-hero-person { margin-top:17px;font-size:12px; }
-  .mar-page .commercial-hero-image { height:280px;min-height:0;border-radius:18px; }
+  .mar-page .commercial-hero-person { margin-top:14px;font-size:12px; }
+  .mar-page .commercial-hero-image { height:min(58vw,240px);min-height:0;border-radius:18px; }
   .mar-page .commercial-needs,.mar-page .commercial-service-grid,.mar-page .commercial-project-grid { grid-template-columns:minmax(0,1fr);gap:16px; }
   .mar-page .commercial-needs article { padding:23px; }
   .mar-page .commercial-section { margin-top:50px; }
@@ -169,10 +175,10 @@ body.mar-page.modal-open,body.mar-page.elo-fullscreen-open { overflow:hidden; }
   .mar-page .commercial-final { margin-top:46px; }
   .mar-page .commercial-final-actions { align-items:stretch; }
   .mar-page .commercial-final-actions a { justify-content:center; }
+  .mar-page .contact-shortcuts { padding-right:calc(96px + env(safe-area-inset-right,0px));padding-left:20px; }
   .mar-page .contact-row { grid-template-columns:minmax(0,1fr);gap:0; }
   .mar-page #contactModal .dialog-header { padding:22px 22px 16px; }
   .mar-page #contactModal .dialog-scroll { padding:0 22px 23px; }
-  .mar-page .footer-drawing { max-height:100px; }
 }
 @media (prefers-reduced-motion:reduce) {
   .mar-page *, .mar-page *::before,.mar-page *::after { scroll-behavior:auto!important;animation-duration:.001ms!important;transition-duration:.001ms!important; }

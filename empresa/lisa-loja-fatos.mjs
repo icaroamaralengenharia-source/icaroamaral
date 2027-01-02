@@ -3,6 +3,13 @@ import { classifyStoreSocial } from './lisa-social.mjs?v=a91-lisa-100k-1';
 import { contact, services } from './config.mjs?v=20261226-10';
 import { storeCatalog, storePath } from './store-catalog.mjs?v=a91-store-launch-1';
 
+function officeEmailAnswer() {
+  return contact.email
+    ? 'O e-mail público do escritório é ' + contact.email + '. Informe o modelo ou serviço, a cidade e o que precisa contratar.'
+    : 'Fale com o escritório pelo WhatsApp ' + contact.phone + ': ' + contact.whatsappBase + contact.whatsappNumber + '. Use “Falar com o escritório” e informe o modelo ou serviço, a cidade e o que precisa contratar.';
+}
+
+
 // Amplia apenas a forma de perguntar. Respostas, preços e canais continuam nas
 // fontes públicas; pedidos com condições ou assuntos adicionais não são locais.
 const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -154,7 +161,7 @@ function expandedFacts(text, history, pagePath) {
   const contactOwned = /\b(?:meus?|minhas?|nossos?|nossas?) (?:telefones?|celular|numeros?|contatos?|empresas?|escritorios?|emails?|e mail|enderecos?)\b|\b(?:seu|sua) contato\b/.test(question);
   if (!(/\b(?:contratar|contratacao|proposta)\b/.test(question) && /\b(?:como|onde|quero|pedir|peco|solicitar|informar|inicio)\b/.test(question)) && fits('tipos servicos frentes engenharia arquitetura apresenta apresentar atividades principais atuacao obras avaliacoes tecnicas projetos equipe areas conhecer encontro acompanhamento disponivel disponiveis', [/\b(?:servicos?|frentes|atividades|areas|atuacao|projetos obras|atendimento de engenharia)\b/])) return answer('Quais serviços vocês oferecem?');
   if (!contactOwned && fits('whatsapp zap telefone telefonico telefonico telefonico telefonico celular numero link chamar chama encontre encontra encontro oficial publico comercial passa passe passar poderia me diga contato acesso acessar uso usar', [/\b(?:whatsapp|zap|telefone|telefonico|celular)\b/])) return 'O WhatsApp público da A91 é ' + contact.phone + ': ' + contact.whatsappBase + contact.whatsappNumber + '. Use “Falar com o escritório” para solicitar atendimento.';
-  if (!contactOwned && fits('e mail email correio eletronico endereco enderecos duvida envie envio enviar uso usar orcamento mensagem recebe solicitacoes solicitar contato atendimento proposta comercial oficial publico poderia diga diga pedir pedido', [/\b(?:email|e mail|correio eletronico|contato eletronico)\b/]) && !/^(?:quero |vou )?(?:enviar|mande|envie)\b/.test(question)) return 'O e-mail público do escritório é ' + contact.email + '. Informe o modelo ou serviço, a cidade e o que precisa contratar.';
+  if (!contactOwned && fits('e mail email correio eletronico endereco enderecos duvida envie envio enviar uso usar orcamento mensagem recebe solicitacoes solicitar contato atendimento proposta comercial oficial publico poderia diga diga pedir pedido', [/\b(?:email|e mail|correio eletronico|contato eletronico)\b/]) && !/^(?:quero |vou )?(?:enviar|mande|envie)\b/.test(question)) return officeEmailAnswer();
   if (!contactOwned && !/\bquais? servicos\b/.test(question) && fits('falar falo converso conversar encaminhar pessoa pessoas atendente atendimento humano humana alguem equipe profissional responsavel direto direta entrar acesso acessar botao clico clicar onde encontrado encontra contactar contatos proposta contratar solicito caminho caminho inicio iniciar informo informar assunto precisa precisar comeco comecar interesse envie enviar envio meu minha modelo servico apresentar apresento pedido pedidos solicitar esclarecimento duvida entende informa informacao informacoes uso usar', [/\b(?:falar|falo|converso|conversar|contato|contratar|contratacao|solicitar|proposta|envio|inicio|informar|atendimento humano)\b/, /\b(?:pessoa|atendente|humano|humana|alguem|equipe|profissional|responsavel|escritorio|a91|botao|contato|contratar|contratacao|proposta|modelo|servico|assunto)\b/])) return answer('Como falar com o escritório?') + '\n\nQual modelo ou serviço você procura?';
 
   if (fits('recuperacao recuperar reforco reforcar estrutural estruturais estruturas elementos intervencao intervencoes diagnostico diagnosticos ampliacoes ampliacao', [/\b(?:recuperacao|reforco|estrutural|estruturais|estruturas)\b/])) return serviceDescription('estruturas');
@@ -267,7 +274,7 @@ export function resolveStoreFacts(message, history = [], pagePath = '') {
 
   if (!otherContactOwner(text) && contactQuestion(text) && controlled(text, 'e mail email contato publico endereco uso usar pedir solicitar enviar mandar orcamento mensagem proposta atendimento passa passe passar', [
     /\b(?:email|e mail)\b/
-  ])) return 'Para pedir atendimento ou uma proposta, use o e-mail público do escritório: ' + contact.email + '. Informe o modelo ou serviço, a cidade e o que precisa contratar.';
+  ])) return officeEmailAnswer();
 
   if (!otherContactOwner(text) && controlled(text, 'falar conversar contato entrar pessoa atendente humano humana alguem engenheiro engenheira arquiteto arquiteta contratar contratacao atendimento solicitar solicito', [
     /\b(?:falar|conversar|contato|contratar|contratacao)\b/

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "00495b79751a8bf03b16996d9c5e2833bf9bf306",
+  "sourceRevision": "cdb1f63188098eb5de182a85f3dbac3f8483d742",
   "purpose": "Exact approved browser runtime and commercial pages. Internal sources and customer documents are excluded. New files require explicit review of this list.",
   "files": [
     ".nojekyll",
@@ -9,6 +9,7 @@
     "agentesol/cards.js",
     "agentesol/config.js",
     "agentesol/index.html",
+    "agentesol/retomada.js",
     "agentesol/sol.svg",
     "agentesol/sol3.js",
     "agentesol/styles.css",

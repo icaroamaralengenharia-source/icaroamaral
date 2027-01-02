@@ -45,14 +45,14 @@ const organization = {
   name: site.brand,
   url: companyUrl,
   description: site.description,
-  email: contact.email,
+  ...(contact.email ? { email: contact.email } : {}),
   telephone: '+' + contact.whatsappNumber,
   areaServed,
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'Atendimento comercial',
     telephone: '+' + contact.whatsappNumber,
-    email: contact.email,
+    ...(contact.email ? { email: contact.email } : {}),
     url: whatsappUrl(),
     availableLanguage: 'pt-BR',
   },
@@ -65,14 +65,14 @@ const organization = {
     })),
   },
 };
-const responsibleEntity = {
+const responsibleEntity = responsibleProfile.name ? {
   '@type': 'Person',
   '@id': responsibleId,
   name: responsibleProfile.name,
   jobTitle: responsibleProfile.title,
   affiliation: { '@id': organizationId },
   identifier: { '@type': 'PropertyValue', propertyID: responsibleProfile.registrationCouncil, value: responsibleProfile.registration },
-};
+} : null;
 
 function breadcrumbs(items) {
   return `<nav class="seo-breadcrumbs" aria-label="Navegação estrutural"><ol>${items.map((item, index) => `<li>${index === items.length - 1 ? `<span aria-current="page">${escape(item.name)}</span>` : `<a href="${escape(new URL(item.url).pathname)}">${escape(item.name)}</a>`}</li>`).join('')}</ol></nav>`;
@@ -94,7 +94,7 @@ function graphFor(url, page, items, entity = null) {
     mainEntity: { '@id': entity ? entity['@id'] : organizationId },
     breadcrumb: { '@id': url + '#navegacao' },
   };
-  return { '@context': 'https://schema.org', '@graph': [organization, responsibleEntity, webPage, breadcrumbSchema(items, url), ...(entity ? [entity] : [])] };
+  return { '@context': 'https://schema.org', '@graph': [organization, ...(responsibleEntity ? [responsibleEntity] : []), webPage, breadcrumbSchema(items, url), ...(entity ? [entity] : [])] };
 }
 
 function renderSections(sections = []) {
@@ -114,7 +114,8 @@ function renderSources(sources = []) {
 }
 
 function credential() {
-  return `<p class="seo-credential"><strong>${escape(responsibleProfile.name)}</strong>, ${escape(responsibleProfile.title.toLowerCase())} · ${escape(responsibleProfile.registrationCouncil)} ${escape(responsibleProfile.registration)}.</p>`;
+  const label = responsibleProfile.name ? `${escape(responsibleProfile.name)}, ${escape(responsibleProfile.title.toLowerCase())}` : `Responsável técnico: ${escape(responsibleProfile.title.toLowerCase())}`;
+  return `<p class="seo-credential"><strong>${label}</strong> · ${escape(responsibleProfile.registrationCouncil)} ${escape(responsibleProfile.registration)}.</p>`;
 }
 
 function requestButton(interest = 'geral', label = 'Solicitar avaliação do serviço') {
@@ -134,8 +135,8 @@ function articleCards(pages = articlePages) {
   return `<div class="seo-grid">${pages.map(page => `<article class="seo-article-card"><h3><a href="${escape(articlePath(page.slug))}">${escape(titleFor(page))}</a></h3><p>${escape(page.description)}</p><a class="text-link" href="${escape(articlePath(page.slug))}">Ler o guia<span class="seo-sr-only">: ${escape(titleFor(page))}</span></a></article>`).join('')}</div>`;
 }
 
-const companyTitle = 'A91 — escritório de engenharia | ' + responsibleProfile.name;
-const companyDescription = 'Conheça a A91 e o engenheiro civil ' + responsibleProfile.name + '. Fiscalização de obras, vistorias, laudos e projetos em Vitória da Conquista, Jequié e região.';
+const companyTitle = 'A91 — escritório de engenharia';
+const companyDescription = 'Conheça o escritório A91. Fiscalização de obras, vistorias, laudos e projetos em Vitória da Conquista, Jequié e região.';
 const companyCrumbs = [{ name: 'Início', url: absolute(basePath) }, { name: 'Empresa', url: companyUrl }];
 
 export const companyMeta = { title: companyTitle, description: companyDescription, url: companyUrl, jsonld: graphFor(companyUrl, { title: companyTitle, description: companyDescription }, companyCrumbs) };
@@ -145,12 +146,12 @@ const businessSupport = `<section id="apoio-empresas" class="seo-section"><h2>Ap
 export const companySections = `${workMethod}${businessSupport}<section id="servicos-detalhados" class="seo-section"><h2>Serviços para imóveis e obras</h2><p>Comece pelo serviço relacionado à sua necessidade. Cada página apresenta situações atendidas, formatos de contratação e entregas.</p>${serviceCards([servicesBySlug.get('fiscalizacao-de-obras'), servicesBySlug.get('laudos-tecnicos-e-pericias'), ...servicePages.filter(page => !['fiscalizacao-de-obras', 'laudos-tecnicos-e-pericias'].includes(page.slug))])}</section><section class="seo-section"><h2>Guias para preparar a contratação</h2><p>Informações para entender sua necessidade e preparar a conversa com o escritório.</p>${articleCards()}<a class="text-link" href="${escape(articlesPath)}">Ver todos os artigos</a></section><section class="seo-section"><h2>Projetos residenciais</h2><p>A coleção de modelos residenciais é uma linha própria da A91. Consulte os modelos e as condições de desenvolvimento e adaptação do projeto para o terreno.</p><a class="text-link" href="${escape(storePath)}">Conhecer os projetos residenciais</a></section>`;
 
 const presentationTitle = 'Apresentação institucional A91 | Serviços de engenharia';
-const presentationDescription = 'Serviços de engenharia, método de trabalho, área de atendimento e contato da A91, com responsabilidade técnica de ' + responsibleProfile.name + '.';
+const presentationDescription = 'Serviços de engenharia, método de trabalho, área de atendimento e contato da A91. Conheça a forma de contratação e os serviços do escritório.';
 const presentationUrl = absolute(companyPath + 'apresentacao/');
 const presentationCrumbs = [...companyCrumbs, { name: 'Apresentação institucional', url: presentationUrl }];
 export const institutionalPresentation = {
   path: 'apresentacao/index.html', assetBase: '../', title: presentationTitle, description: presentationDescription, url: presentationUrl, presentation: true,
-  body: `${breadcrumbs(presentationCrumbs)}<article class="seo-presentation"><header class="seo-hero"><p class="eyebrow">Apresentação institucional</p><h1>${escape(site.brand)}</h1><p>Fiscalização e acompanhamento de obras, vistorias, laudos e projetos de engenharia para proprietários, condomínios e empresas.</p>${credential()}<p>Vitória da Conquista, Jequié e região. Atendimento em outras localidades avaliado de acordo com o serviço e as condições de atendimento.</p></header><section class="seo-section"><h2>Serviços e participação técnica</h2><ul><li><strong>Fiscalização e acompanhamento:</strong> visita pontual, acompanhamento periódico, registros, relatórios e apoio à conferência de quantitativos e documentação das etapas acompanhadas.</li><li><strong>Vistorias e laudos:</strong> avaliação de questões técnicas, condições construtivas, inconformidades e recebimento de imóveis. Assistência técnica em demandas específicas.</li><li><strong>Projetos:</strong> arquitetura, estrutura e disciplinas complementares identificadas na proposta.</li><li><strong>Intervenções em edificações:</strong> recuperação de estruturas, execução, reformas e retrofit com atividades e responsabilidades próprias.</li></ul><p>Cada contratação identifica as etapas, os documentos de referência, a participação do profissional e as entregas. Fiscalização, projeto e execução correspondem a atividades distintas.</p></section>${workMethod}<section class="seo-section"><h2>Atendimento a empresas e contratantes públicos</h2><p>Demandas de acompanhamento, registros, relatórios e conferência de quantitativos são avaliadas a partir do objeto e das informações disponíveis. A proposta identifica as atividades e os documentos necessários ao serviço.</p><p>Requisitos específicos e documentação cadastral são tratados no processo de contratação correspondente.</p></section><section class="seo-section seo-presentation-contact"><h2>Contato e próximo passo</h2><p>Apresente a cidade, o tipo de imóvel ou obra e uma breve descrição da necessidade.</p><p><strong>WhatsApp:</strong> <a href="${escape(whatsappUrl())}">${escape(contact.phone)}</a><br><strong>E-mail:</strong> <a href="mailto:${escape(contact.email)}">${escape(contact.email)}</a><br><strong>Site:</strong> <a href="${escape(companyUrl)}">${escape(new URL(companyUrl).host + companyPath)}</a></p><div class="contact-actions">${requestButton('apoio-empresas', 'Apresentar demanda técnica')}<a class="text-link" href="${escape(companyPath)}">Conhecer os serviços do escritório</a></div><p class="seo-print-help">Esta página está organizada para impressão. Use a opção Imprimir do navegador para imprimir ou salvar em PDF.</p></section></article>`,
+  body: `${breadcrumbs(presentationCrumbs)}<article class="seo-presentation"><header class="seo-hero"><p class="eyebrow">Apresentação institucional</p><h1>${escape(site.brand)}</h1><p>Fiscalização e acompanhamento de obras, vistorias, laudos e projetos de engenharia para proprietários, condomínios e empresas.</p>${credential()}<p>Vitória da Conquista, Jequié e região. Atendimento em outras localidades avaliado de acordo com o serviço e as condições de atendimento.</p></header><section class="seo-section"><h2>Serviços e participação técnica</h2><ul><li><strong>Fiscalização e acompanhamento:</strong> visita pontual, acompanhamento periódico, registros, relatórios e apoio à conferência de quantitativos e documentação das etapas acompanhadas.</li><li><strong>Vistorias e laudos:</strong> avaliação de questões técnicas, condições construtivas, inconformidades e recebimento de imóveis. Assistência técnica em demandas específicas.</li><li><strong>Projetos:</strong> arquitetura, estrutura e disciplinas complementares identificadas na proposta.</li><li><strong>Intervenções em edificações:</strong> recuperação de estruturas, execução, reformas e retrofit com atividades e responsabilidades próprias.</li></ul><p>Cada contratação identifica as etapas, os documentos de referência, a participação do profissional e as entregas. Fiscalização, projeto e execução correspondem a atividades distintas.</p></section>${workMethod}<section class="seo-section"><h2>Atendimento a empresas e contratantes públicos</h2><p>Demandas de acompanhamento, registros, relatórios e conferência de quantitativos são avaliadas a partir do objeto e das informações disponíveis. A proposta identifica as atividades e os documentos necessários ao serviço.</p><p>Requisitos específicos e documentação cadastral são tratados no processo de contratação correspondente.</p></section><section class="seo-section seo-presentation-contact"><h2>Contato e próximo passo</h2><p>Apresente a cidade, o tipo de imóvel ou obra e uma breve descrição da necessidade.</p><p><strong>WhatsApp:</strong> <a href="${escape(whatsappUrl())}">${escape(contact.phone)}</a>${contact.email ? `<br><strong>E-mail:</strong> <a href="mailto:${escape(contact.email)}">${escape(contact.email)}</a>` : ""}<br><strong>Site:</strong> <a href="${escape(companyUrl)}">${escape(new URL(companyUrl).host + companyPath)}</a></p><div class="contact-actions">${requestButton('apoio-empresas', 'Apresentar demanda técnica')}<a class="text-link" href="${escape(companyPath)}">Conhecer os serviços do escritório</a></div><p class="seo-print-help">Esta página está organizada para impressão. Use a opção Imprimir do navegador para imprimir ou salvar em PDF.</p></section></article>`,
   jsonld: graphFor(presentationUrl, { title: presentationTitle, description: presentationDescription }, presentationCrumbs),
 };
 

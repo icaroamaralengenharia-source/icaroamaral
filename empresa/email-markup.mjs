@@ -1,4 +1,6 @@
 export function renderEmailContact(email, escape, icon, brand) {
+  email = String(email || '').trim();
+  if (!email) return '';
   const subject = 'Contato com a ' + brand;
   const gmail = 'https://mail.google.com/mail/?' + new URLSearchParams({ view: 'cm', fs: '1', to: email, su: subject });
   const outlook = 'https://outlook.live.com/mail/0/deeplink/compose?' + new URLSearchParams({ to: email, subject });

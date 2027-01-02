@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "icaro_site_access_v2";
+  const STORAGE_KEY = "icaro_site_access_v3_20270102";
   const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
   const PASSWORD_SHA256 = "e9d05ab4a11ef5c2a5b5652b27baa8257f400a07cb59f53d24bd472fa576195c";
   const LOCK_CLASS = "site-access-locked";
@@ -14,9 +14,12 @@
   }
 
   function clearLegacySession() {
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch (error) {}
+    [STORAGE_KEY, "icaro_site_access_v2"].forEach(function (key) {
+      try { window.localStorage.removeItem(key); } catch (error) {}
+      if (key !== STORAGE_KEY) {
+        try { window.sessionStorage.removeItem(key); } catch (error) {}
+      }
+    });
   }
 
   function readSession() {
@@ -84,13 +87,13 @@
     gate.innerHTML = [
       '<div class="site-access-dialog">',
       '<h1 id="siteAccessTitle">Acesso restrito</h1>',
-      '<p>Digite a senha para acessar o ecossistema Icaro Amaral.</p>',
-      '<form class="site-access-form" autocomplete="off">',
+      '<p>Digite a senha para continuar.</p>',
+      '<form class="site-access-form" method="post" autocomplete="off">',
       '<label>Senha<input type="password" name="password" autocomplete="current-password" required></label>',
       '<button type="submit">Entrar</button>',
       '<div class="site-access-error" role="status" aria-live="polite"></div>',
       '</form>',
-      '<div class="site-access-note">Bloqueio temporario no frontend para visitantes comuns. Nao substitui seguranca real no servidor.</div>',
+      '<div class="site-access-note">Acesso temporariamente restrito. Este bloqueio no navegador não substitui a proteção dos dados no servidor.</div>',
       '</div>'
     ].join("");
 
@@ -100,14 +103,20 @@
 
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
-      const validPassword = await sha256(input.value) === PASSWORD_SHA256;
-      if (validPassword) {
-        writeSession();
-        unlockPage();
-        return;
+      try {
+        const validPassword = await sha256(input.value) === PASSWORD_SHA256;
+        input.value = "";
+        if (validPassword) {
+          writeSession();
+          error.textContent = "";
+          unlockPage();
+          return;
+        }
+        error.textContent = "Senha incorreta.";
+      } catch (validationError) {
+        input.value = "";
+        error.textContent = "Não foi possível validar o acesso neste navegador. Tente novamente.";
       }
-      error.textContent = "Senha incorreta.";
-      input.value = "";
       input.focus();
     });
 

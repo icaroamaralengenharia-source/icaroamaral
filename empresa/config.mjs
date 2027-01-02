@@ -13,11 +13,11 @@ export const contact = {
   phone: '(77) 98121-4968',
   whatsappNumber: '5577981214968',
   whatsappBase: 'https://wa.me/',
-  email: 'icaroamaralengenharia@gmail.com',
+  email: '',
 };
 // Dados informados pelo responsável. O registro pertence à pessoa física.
 export const responsible = {
-  name: 'Ícaro Amaral',
+  name: '',
   title: 'Engenheiro civil',
   registrationCouncil: 'CREA-BA',
   registration: '300016964BA',
@@ -138,7 +138,7 @@ const basePath = site.basePath.replace(/\/?$/, '/');
 export const paths = { home: basePath, company: basePath + site.route, systems: basePath + 'sistemas.html' };
 export const publicUrl = new URL(paths.home, site.origin).href;
 export const whatsappUrl = (text = '') => contact.whatsappBase + contact.whatsappNumber + (text ? '?text=' + encodeURIComponent(text) : '');
-export const emailUrl = 'mailto:' + contact.email;
+export const emailUrl = contact.email.trim() ? 'mailto:' + contact.email.trim() : '';
 
 export function createRequestMessage(values) {
   return ['Olá! Gostaria de solicitar atendimento à ' + site.brand + '.', '',

@@ -64,13 +64,13 @@ const markup = `<!doctype html>
   <link rel="stylesheet" href="${asset('./styles.css')}?v=20261226-5">
   <link rel="stylesheet" href="${asset('./business-card.css')}?v=20261226-8">
   <link rel="stylesheet" href="${asset('./elo-widget.css')}?v=cp176-mobile-fullscreen-1">
-  <link rel="stylesheet" href="${asset('./email-contact.css')}?v=20261226-10">${!page || page.shop ? `\n  <link rel="stylesheet" href="${asset('./store.css')}?v=a91-store-launch-1">` : ''}
+  ${contact.email ? `<link rel="stylesheet" href="${asset('./email-contact.css')}?v=20261226-10">` : ""}${!page || page.shop ? `\n  <link rel="stylesheet" href="${asset('./store.css')}?v=a91-store-launch-1">` : ''}
   ${!isHome ? `<link rel="stylesheet" href="${asset('./seo.css')}?v=20261226-11">` : ''}${!page ? `
   <link rel="stylesheet" href="${asset('./portfolio.css')}?v=portfolio-a91-1">` : ''}
   <link rel="stylesheet" href="${asset('./commercial.css')}?v=a91-commercial-review-1">
   <script type="module" src="${asset('./app.mjs')}?v=a91-commercial-review-1"></script>
   <script type="module" src="${asset('./elo-widget.mjs')}?v=a91-lisa-100k-1"></script>
-  <script type="module" src="${asset('./email-contact.mjs')}?v=20261226-10"></script>${page?.shop ? `\n  <script type="module" src="${asset('./store.mjs')}?v=a91-store-launch-1"></script>` : ''}
+  ${contact.email ? `<script type="module" src="${asset('./email-contact.mjs')}?v=20261226-10"></script>` : ""}${page?.shop ? `\n  <script type="module" src="${asset('./store.mjs')}?v=a91-store-launch-1"></script>` : ''}
   ${meta.jsonld ? `<script type="application/ld+json">${JSON.stringify(meta.jsonld).replace(/</g, '\\u003c')}</script>` : ''}${commercialPublic ? '' : preservedGateMarkup(new URL(meta.url).pathname)}
 </head>
 <body class="mar-page${page ? ' seo-subpage' : isHome ? '' : ' company-page'}${page?.shop ? ' shop-page' : ''}">
@@ -92,7 +92,7 @@ const markup = `<!doctype html>
   </div>
   <aside class="contact-shortcuts" aria-label="Atalhos de contato">
     <button type="button" class="shortcut" id="generalContact" aria-label="Ajuda e contato" aria-haspopup="dialog" aria-controls="contactModal">${icon('message')}<span class="shortcut-label">Atendimento</span></button>
-    <a class="shortcut" id="emailContact" href="${escape(emailUrl)}" aria-label="Opções de e-mail para ${escape(contact.email)}" aria-haspopup="dialog" aria-controls="emailModal">${icon('mail')}<span class="shortcut-label">E-mail</span></a>
+    ${contact.email ? `<a class="shortcut" id="emailContact" href="${escape(emailUrl)}" aria-label="Opções de e-mail para ${escape(contact.email)}" aria-haspopup="dialog" aria-controls="emailModal">${icon('mail')}<span class="shortcut-label">E-mail</span></a>` : ""}
     <a class="shortcut" href="${escape(whatsappUrl())}" target="_blank" rel="noopener noreferrer" aria-label="Abrir WhatsApp da ${escape(site.shortName)}">${icon('whatsapp')}<span class="shortcut-label">WhatsApp</span></a>
   </aside>
   <div id="eloWidget" class="elo-widget" hidden>
@@ -133,12 +133,12 @@ const markup = `<!doctype html>
           <button type="button" id="copyRequestMessage" class="request-copy" hidden>Copiar mensagem</button><p id="requestCopyStatus" role="status" aria-live="polite"></p>
           <div id="requestMessageFallback" hidden><label for="requestMessageText">Mensagem preparada para copiar</label><textarea id="requestMessageText" rows="6" readonly></textarea></div>
         </form>
-        <div class="contact-direct"><a href="${escape(whatsappUrl())}" target="_blank" rel="noopener noreferrer">${escape(contact.phone)}</a><a href="${escape(emailUrl)}">${escape(contact.email)}</a></div>
+        <div class="contact-direct"><a href="${escape(whatsappUrl())}" target="_blank" rel="noopener noreferrer">${escape(contact.phone)}</a>${contact.email ? `<a href="${escape(emailUrl)}">${escape(contact.email)}</a>` : ""}</div>
       </div>
     </div>
   </dialog>
   ${galleryData}
-  <noscript><p class="noscript-note">Para abrir os detalhes e preencher o formulário, ative o JavaScript. Você também pode entrar em contato pelo <a href="${escape(whatsappUrl())}">WhatsApp</a> ou pelo <a href="${escape(emailUrl)}">e-mail</a>.</p></noscript>
+  <noscript><p class="noscript-note">Para abrir os detalhes e preencher o formulário, ative o JavaScript. Você também pode entrar em contato pelo <a href="${escape(whatsappUrl())}">WhatsApp</a>${contact.email ? ` ou pelo <a href="${escape(emailUrl)}">e-mail</a>` : ""}.</p></noscript>
 </body>
 </html>
 `;
