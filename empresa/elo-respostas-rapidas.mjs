@@ -32,6 +32,28 @@ function currentProject(text, history, pagePath) {
   return published.find(project => pagePath === storePath + project.slug + '/' || pagePath === storePath + project.slug + '/index.html') || null;
 }
 
+// Palavras do catálogo também aparecem em perguntas gerais. Só conserva o
+// atalho comercial quando a referência ao produto/escritório é identificável.
+// Não acrescenta respostas de conhecimentos gerais: esses pedidos seguem à IA.
+export function isClearlyGeneralStoreQuestion(message, history = [], pagePath = '') {
+  const text = normalize(message);
+  const explicitStore = namedProjects(text).length > 0 || /\b(?:a91|catalogo|loja|pacote completo|pacote de projetos)\b/.test(text);
+  if (explicitStore) return false;
+  const question = text.replace(/^(?:(?:oi+|ola|bom dia|boa tarde|boa noite|por favor)\s+)+/, '')
+    .replace(/^(?:quero saber|gostaria de saber|pode me dizer)\s+/, '');
+  const definition = question.match(/^(?:o que (?:e|sao|significa|significam)|qual (?:e )?o significado de|(?:me )?(?:defina|explique)(?: (?:o conceito|o significado) de)?|como (?:e|sao|funciona|funcionam))\s+(.+)$/);
+  if (definition) {
+    const subject = definition[1].replace(/^(?:um|uma|o|a|os|as)\s+/, '').replace(/\s+(?:em geral|no geral)$/, '');
+    if (/^(?:e mail|email|correio eletronico|whatsapp|disciplinas?|direitos? autorais|licencas?(?: de uso)?|pacote|planta|projeto|praca|jardim)$/.test(subject)) return true;
+  }
+  const ownCreativeWork = /\b(?:meu|minha|meus|minhas) (?:imagens?|fotos?|desenhos?|projetos?|plantas?|arquivos?)\b/.test(question)
+    && /\b(?:usar|publicar|reproduzir|distribuir|revender|alterar|editar|modificar|mudar)\b/.test(question);
+  if (ownCreativeWork && !currentProject(question, Array.isArray(history) ? history : [], pagePath)) return true;
+  if (/\b(?:preco|custo|valor|custa)\b/.test(question) && /\b(?:construcao|construir|execucao|obra|casa pronta)\b/.test(question)
+    && !/\b(?:pacote|projetos?|modelos?)\b/.test(question)) return true;
+  return /\b(?:preco|valor|custo) (?:final )?(?:de|do|da) (?:(?:um|uma|meu|minha|este|esse|o|a) )?terreno\b/.test(question);
+}
+
 function productReply(project) {
   const price = project.price ? '\n\nO pacote completo tem preço inicial de ' + brl(project.price.amount) + '. É o valor dos projetos, sem a construção.' : '';
   return project.title + ' (' + project.code + '): ' + project.description + price +
@@ -55,6 +77,7 @@ storeFaq.forEach(faq => {
 export function getQuickReply(message, history = [], pagePath = '') {
   const text = normalize(message);
   if (!text) return null;
+  if (isClearlyGeneralStoreQuestion(message, history, pagePath)) return null;
   if (greeting.test(text)) {
     const salutation = hasPhrase(text, 'boa tarde') ? 'Boa tarde!' : hasPhrase(text, 'boa noite') ? 'Boa noite!' : hasPhrase(text, 'bom dia') ? 'Bom dia!' : 'Olá!';
     return salutation + ' Como posso ajudar? Posso explicar os projetos à venda, o pacote completo ou encaminhar você ao escritório da ' + site.shortName + '.';

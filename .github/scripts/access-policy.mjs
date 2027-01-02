@@ -1,7 +1,7 @@
 // Temporary visitor gate. The static host still serves public files; this is not server authentication.
 export const ACCESS_MODE = 'restricted';
 export const GATE_VERSION = '20270102-private-v3';
-export const BUSINESS_CACHE_VERSION = 'a91-private-ui-20270102-1';
+export const BUSINESS_CACHE_VERSION = 'a91-private-ui-20270102-2';
 export const VERIFICATION_FILE = 'google81eb777d1ef2602d.html';
 const emptySitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n';
 const lockStyle = '<style data-site-access-critical>html.site-access-locked,html.site-access-locked body{overflow:hidden!important}html.site-access-locked body>*:not(.site-access-gate){visibility:hidden!important;pointer-events:none!important}</style>';

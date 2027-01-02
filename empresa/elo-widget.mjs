@@ -31,6 +31,7 @@ const topics = [
   ["Proposta de serviços", /valor|preco|orcamento|custo|quanto|cobram/]
 ];
 let sending = false;
+let failedAttempt = null;
 let history = loadHistory();
 let warmup = null;
 let lastWarmup = -Infinity;
@@ -52,8 +53,9 @@ function saveHistory() {
   }
 }
 
-function updateOfficeLink() {
+function updateOfficeLink(unsentMessage = "") {
   const visitorMessages = history.filter(turn => turn.role === "user").map(turn => turn.content);
+  if (unsentMessage) visitorMessages.push(unsentMessage);
   const normalized = visitorMessages.join(" ").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const requested = topics.filter(([, match]) => match.test(normalized)).map(([name]) => name);
   const summary = ["Olá! Conversei com o ELO no site da " + site.shortName + " e gostaria de falar com o escritório."];
@@ -110,7 +112,12 @@ async function sendMessage() {
   submit.disabled = true;
   input.readOnly = true;
   input.value = "";
-  const visitor = appendMessage("user", message);
+  // A retry keeps the original bubble; failures never become AI conversation history.
+  const previousFailure = failedAttempt;
+  failedAttempt = null;
+  const retrying = previousFailure?.message === message;
+  if (retrying) previousFailure.failure.remove();
+  const visitor = retrying ? previousFailure.visitor : appendMessage("user", message);
   let pending = null;
   let statusTimer = null;
   try {
@@ -121,11 +128,11 @@ async function sendMessage() {
       const status = pending.querySelector("p");
       status.setAttribute("role", "status");
       statusTimer = setTimeout(() => {
-        status.textContent = "A resposta está demorando. Você também pode falar com o escritório pelo WhatsApp abaixo.";
+        status.textContent = "Estou consultando as informações para responder. Aguarde um instante…";
       }, 8000);
       const response = await fetch(PUBLIC_CHAT_PATH, {
         method: "POST", credentials: "omit", cache: "no-store", redirect: "error",
-        signal: AbortSignal.timeout(30000),
+        signal: AbortSignal.timeout(45000),
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ message, history })
       });
@@ -144,13 +151,14 @@ async function sendMessage() {
     saveHistory();
     updateOfficeLink();
   } catch (error) {
-    visitor.remove();
     const failure = pending || appendMessage("assistant", "");
     failure.querySelector("p").textContent = error?.message === "offline"
-      ? "Esta pergunta precisa da conversa online. Mantive o texto no campo para você tentar quando a conexão voltar."
-      : "O atendimento automático está demorando ou indisponível. Sua pergunta voltou ao campo para tentar novamente. Você também pode usar “Falar com o escritório” pelo WhatsApp.";
+      ? "Esta pergunta precisa de conexão. Mantive o texto para você tentar novamente ou falar com o escritório pelo WhatsApp."
+      : "Não consegui responder agora. Mantive sua pergunta para você tentar novamente ou falar com o escritório pelo WhatsApp.";
     failure.querySelector("p").removeAttribute("role");
     input.value = message;
+    failedAttempt = { message, visitor, failure };
+    updateOfficeLink(message);
   } finally {
     clearTimeout(statusTimer);
     sending = false;

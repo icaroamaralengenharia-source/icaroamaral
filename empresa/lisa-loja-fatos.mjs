@@ -1,7 +1,7 @@
-import { getQuickReply } from './elo-respostas-rapidas.mjs?v=a91-elo-fast-1';
+import { getQuickReply, isClearlyGeneralStoreQuestion } from './elo-respostas-rapidas.mjs?v=a91-elo-fast-1';
 import { classifyStoreSocial } from './lisa-social.mjs?v=a91-lisa-100k-1';
 import { contact, services } from './config.mjs?v=20261226-10';
-import { storeCatalog, storePath } from './store-catalog.mjs?v=a91-store-launch-1';
+import { storeCatalog, storePath, packageDisciplines } from './store-catalog.mjs?v=a91-store-launch-1';
 
 function officeEmailAnswer() {
   return contact.email
@@ -121,6 +121,53 @@ function wideSelected(text, history, pagePath) {
 }
 const publicNote = beginning => published.flatMap(project => project.notes || []).find(note => note.startsWith(beginning)) || null;
 
+// Uma oferta do escritório não significa inclusão em todos os produtos da loja.
+// As disciplinas incluídas vêm do mesmo catálogo público que compõe as páginas.
+function contractServiceReply(text, history, pagePath) {
+  const named = namedProjects(text);
+  if (named.length > 1) return null;
+  const question = named.length ? withoutName(text, named[0]) : text;
+  if (!wideAllows(question, 'arquitetura arquitetonico arquitetonicos arquitetonica arquitetonicas estrutural estruturais eletrico eletricos eletrica eletricas hidrossanitario hidrossanitarios combate contra incendio incendios reformas reforma retrofit disciplina disciplinas projeto projetos pacote pacotes junto inclui incluido incluida inclusos inclusas inclusoes automaticamente automatico automatica parte integra integrar servem serve fazem oferecem elaboram trabalham atendem confirma confirmar proxima proximas existentes existente apoio', [], 65)) return null;
+  if (/\b(?:preco|valor|custa|custam|custo|orcamento|dimensione|calcule)\b/.test(question)) return null;
+  const advertised = [
+    { id: 'incendio', pattern: /\bincendios?\b/, source: 'arquitetura', label: 'combate a incêndio', evidence: /\bincendio\b/ },
+    { id: 'arquitetonico', pattern: /\b(?:arquitetura|arquitetonic[oa]s?)\b/, source: 'arquitetura', label: 'projetos arquitetônicos', evidence: /\bprojetos arquitetonicos\b/ },
+    { id: 'estrutural', pattern: /\b(?:estrutural|estruturais)\b/, source: 'estruturas', label: 'projetos estruturais', evidence: /\bprojetos estruturais\b/ },
+    { id: 'eletrico', pattern: /\beletric[oa]s?\b/, source: 'arquitetura', label: 'projetos elétricos', evidence: /\beletricos\b/ },
+    { id: 'hidrossanitario', pattern: /\bhidrossanitarios?\b/, source: 'arquitetura', label: 'projetos hidrossanitários', evidence: /\bhidrossanitarios\b/ },
+    { id: 'reformas', pattern: /\b(?:reformas?|retrofit)\b/, source: 'arquitetura', label: 'reformas e retrofit', evidence: /\breformas e retrofit\b/ },
+  ].filter(item => item.pattern.test(question) && item.evidence.test(normalize(serviceDescription(item.source))));
+  if (!advertised.length) return null;
+  const priorUser = [...history].reverse().find(turn => turn?.role === 'user' && typeof turn.content === 'string');
+  const prior = normalize(priorUser?.content);
+  const followup = /^(?:e |tambem |quanto ao |quanto a |e quanto ao |e quanto a )/.test(question);
+  const priorService = /\b(?:pacote|disciplina|projeto|projetos|servico|servicos|contratacao)\b/.test(prior) || namedProjects(prior).length === 1
+    || (/\b(?:voces|a91|escritorio|empresa)\b/.test(prior) && /\b(?:faz|fazem|oferece|oferecem|trabalha|trabalham|atende|atendem)\b/.test(prior) && /\b(?:estrutural|estruturais|eletric[oa]s?|hidrossanitarios?|incendio|reformas?|retrofit)\b/.test(prior));
+  const inclusionQuestion = /\b(?:inclui|incluid[oa]s?|inclus[oa]s?|parte|integra|vem junto)\b/.test(question);
+  const packageContext = named.length === 1 || /\b(?:pacote|catalogo|loja|quatro disciplinas|4 disciplinas)\b/.test(question)
+    || (followup && /\b(?:pacote|disciplinas?|inclui|incluid[oa]s?|parte)\b/.test(prior))
+    || (followup && Boolean(wideSelected(text, history, pagePath)));
+  const offeringQuestion = /\b(?:voces|a91|escritorio|empresa)\b/.test(question) && /\b(?:faz|fazem|oferece|oferecem|trabalha|trabalham|elabora|elaboram|desenvolve|desenvolvem|atende|atendem)\b/.test(question);
+  const intakeQuestion = /\b(?:posso|podemos|quero|gostaria|preciso)\b/.test(question) && /\b(?:conversar|falar|solicitar|pedir|contratar)\b/.test(question) && /\b(?:projetos?|servicos?|proposta|contratacao)\b/.test(question);
+  if (!packageContext && !inclusionQuestion && !offeringQuestion && !intakeQuestion && !(followup && priorService)) return followup ? { answer: null } : null;
+  const subjectLabels = advertised.map(item => item.label).join(', ');
+  const discipline = advertised.length === 1 ? packageDisciplines.find(item => item.id === advertised[0].id) : null;
+  const outsidePackage = advertised.filter(item => !packageDisciplines.some(discipline => discipline.id === item.id));
+  const packageList = packageDisciplines.map(item => item.title.toLocaleLowerCase('pt-BR')).join(', ');
+  if (packageContext && outsidePackage.length) {
+    return { answer: 'O pacote padrão da loja reúne ' + packageDisciplines.length + ' disciplinas: ' + packageList + '. A oferta de ' + outsidePackage.map(item => item.label).join(', ') + ' é anunciada pelo escritório, mas esse serviço não está incluído automaticamente nesse pacote. A necessidade e a contratação específica devem ser definidas na proposta. Qual é o imóvel e a cidade do serviço?' };
+  }
+  if (packageContext) {
+    return { answer: 'O pacote padrão da loja reúne ' + packageDisciplines.length + ' disciplinas: ' + packageList + '. ' + (discipline ? discipline.description + ' ' : '') + 'Escopo, dados necessários e entregas são definidos na proposta. Qual modelo do catálogo você quer consultar?' };
+  }
+  if (inclusionQuestion) {
+    return { answer: 'A A91 anuncia ' + subjectLabels + ' entre seus serviços. A inclusão na sua contratação depende do escopo definido na proposta; a oferta do serviço não confirma que ele já foi contratado. Você está consultando uma nova proposta ou quer confirmar uma contratação existente?' };
+  }
+  const existingBuilding = advertised.some(item => item.id === 'reformas')
+    ? ' Informe também as condições existentes no imóvel. O escopo das intervenções será definido na proposta.' : '';
+  return { answer: 'Sim. A A91 anuncia ' + subjectLabels + ' entre seus serviços. ' + (discipline ? discipline.description + ' ' : '') + 'Para definir a proposta, informe a cidade, o tipo de imóvel e o que precisa desenvolver ou alterar. Assim, o escritório identifica as atividades e os documentos necessários para a contratação.' + existingBuilding };
+}
+
 function expandedFacts(text, history, pagePath) {
   const named = namedProjects(text);
   if (named.length > 1) return null;
@@ -154,7 +201,7 @@ function expandedFacts(text, history, pagePath) {
 
   if (fits('quatro 4 disciplinas disciplina compoe compoem composto formada formado formacao composicao conjunto escopo recebe recebo reunem reune acompanha acompanham inclui incluidos incluidas incluido incluida incluso inclusa arquitetura estrutura instalacoes eletrico eletricos hidrossanitario hidrossanitarios arquitetonico estrutural plantas desenhos documentos vem alem so fachada parte complementares vendido', [/\b(?:pacote|projetos?|disciplinas|conjunto|composicao|arquitetonico|estrutural)\b/, /\b(?:disciplinas|compo\w*|formad\w*|reune|reunem|arquitet\w*|receb\w*|inclui|vem|acompanha|escopo|entender)\b/])) return answer('O que recebo no pacote completo?');
 
-  if (fits('praca pracas paisagismo espacos convivencia publicos publicas orgaos prefeituras prefeitura administracao procedimento conceitos conceito fachadas residencias comercial comerciais atende atendem nacional urbana urbanismo seguem segue encontra encontram solicitar proposta depende escopo trabalho equipe', [/\b(?:pracas?|paisagismo|espacos|prefeituras?|orgaos?|urbanismo|fachadas comerciais)\b/])) return answer('Há projetos para praças, empresas e prefeituras?');
+  if (fits('praca pracas paisagismo espacos convivencia publicos publicas orgaos prefeituras prefeitura administracao procedimento conceitos conceito fachadas residencias comercial comerciais atende atendem nacional urbana urbanismo seguem segue encontra encontram solicitar proposta depende escopo trabalho equipe interessar interessam', [/\b(?:pracas?|paisagismo|espacos|prefeituras?|orgaos?|urbanismo|fachadas comerciais)\b/])) return answer('Há projetos para praças, empresas e prefeituras?');
 
   if (fits('regiao regioes abrangencia alcance geografico geografica atende atendem atendimento territorio nacional brasileiro brasileira brasileiros brasileiras brasil bahia fora pais estados outras outros qualquer inteiro inteira todo toda', [/\b(?:atendimento|atendem|atende|abrangencia|alcance|trabalham)\b/, /\b(?:regiao|regioes|brasil|brasileir\w*|territorio|nacional|pais|estados|geografico|geografica|abrangencia|alcance|bahia)\b/])) return answer('Qual a área de atendimento?');
 
@@ -191,9 +238,12 @@ export function resolveStoreFacts(message, history = [], pagePath = '') {
   const lookupHistory = factsHistory(previous);
   const text = prepareQuestion(message);
   if (!text) return null;
+  if (isClearlyGeneralStoreQuestion(message, lookupHistory, pagePath)) return null;
   if (/^(?:nao|nunca) (?:informe|informar|explique|explicar|fale|falar|mande|envie|mostre|diga|passe|passa|responda)\b/.test(text)) return null;
   if (/\b(?:contatos?|whatsapp|zap|telefone|celular|email|e mail|correio eletronico)\b/.test(text) && /\b(?:cliente|clientes|comprador|compradora|compradores|compradoras|outro|outra|terceiro|terceiros|anterior)\b/.test(text)) return null;
   if (/\b(?:nao|nunca) (?:quero|preciso|procuro|desejo)\b|\b(?:esquece|descartei|em vez de|troque o assunto)\b|\bdeixe\b.{0,30}\bpara depois\b/.test(text)) return null;
+  const contractService = contractServiceReply(text, lookupHistory, pagePath);
+  if (contractService) return contractService.answer;
   const expanded = expandedFacts(text, lookupHistory, pagePath);
   if (expanded) return expanded;
 
