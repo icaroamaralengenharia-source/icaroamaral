@@ -6,6 +6,57 @@ import {
 
 const providerUrl = "https://api.openai.com/v1/responses";
 const maxBodyBytes = 64 * 1024;
+const providerErrorCodes = new Set([
+  "invalid_api_key", "insufficient_quota", "rate_limit_exceeded",
+  "model_not_found", "unsupported_parameter", "unsupported_value",
+  "invalid_request_error", "context_length_exceeded"
+]);
+
+// Public diagnostics contain only fixed categories, numeric HTTP status and
+// enumerated provider codes. Never include error messages, inputs or credentials.
+function safeDiagnostic(category, upstreamStatus, providerCode) {
+  const result = { category };
+  if (Number.isInteger(upstreamStatus) && upstreamStatus >= 100 && upstreamStatus <= 599) {
+    result.upstreamStatus = upstreamStatus;
+  }
+  if (typeof providerCode === "string" && providerErrorCodes.has(providerCode)) {
+    result.providerCode = providerCode;
+  }
+  return result;
+}
+
+async function providerFailure(response) {
+  let code;
+  try {
+    if (typeof response.clone === "function") {
+      const body = await response.clone().json();
+      if (typeof body?.error?.code === "string" && providerErrorCodes.has(body.error.code)) {
+        code = body.error.code;
+      }
+    }
+  } catch {
+    // A non-JSON or unreadable provider error must not replace its HTTP status.
+  }
+  const status = response.status;
+  const category = status === 401 || status === 403 ? "provider_auth"
+    : status === 429 ? code === "insufficient_quota" ? "provider_quota"
+      : code === "rate_limit_exceeded" ? "provider_rate_limit" : "provider_limit"
+    : [400, 404, 422].includes(status) ? "provider_request"
+    : status >= 500 ? "provider_unavailable" : "provider_http";
+  return safeDiagnostic(category, status, code);
+}
+
+function transportFailure(error) {
+  if (error?.code === "ELO_VISITOR_PROVIDER_LIMIT") return safeDiagnostic("visitor_limit");
+  if (["AbortError", "TimeoutError"].includes(error?.name) ||
+      ["ETIMEDOUT", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_BODY_TIMEOUT"].includes(error?.cause?.code)) {
+    return safeDiagnostic("provider_timeout");
+  }
+  if (["ENOTFOUND", "EAI_AGAIN", "ECONNRESET", "ECONNREFUSED", "UND_ERR_SOCKET"].includes(error?.cause?.code)) {
+    return safeDiagnostic("provider_network");
+  }
+  return safeDiagnostic("provider_transport");
+}
 const visitorPolicy = [
   "PERFIL DE VISITANTE DO SITE PÚBLICO DA " + site.shortName + ".",
   "Converse em português com clareza e naturalidade. Use o histórico desta conversa para interpretar perguntas de continuação e referências implícitas.",
@@ -71,6 +122,8 @@ export function createPublicConversation({ coreAnswer, apiKey, providerFetch = f
     }
     const input = await readMessage(request);
     if (input.status) return json(response, input.status, { ok: false, error: input.error });
+    let failure = null;
+    let upstreamStatus;
     try {
       let remote = false;
       const answer = await coreAnswer(input, env, {
@@ -78,7 +131,15 @@ export function createPublicConversation({ coreAnswer, apiKey, providerFetch = f
         signal: AbortSignal.timeout(35000),
         fetchImpl: async (url, options) => {
           if (url !== providerUrl || options.method !== "POST") throw new Error("Destino fora da conversa pública.");
-          const result = await providerFetch(url, { ...options, redirect: "error" });
+          let result;
+          try {
+            result = await providerFetch(url, { ...options, redirect: "error" });
+          } catch (error) {
+            failure = transportFailure(error);
+            throw error;
+          }
+          upstreamStatus = result.status;
+          failure = result.ok ? null : await providerFailure(result);
           remote ||= result.ok;
           return result;
         }
@@ -89,7 +150,13 @@ export function createPublicConversation({ coreAnswer, apiKey, providerFetch = f
         mode: remote ? "remote" : "policy"
       }, { "X-Elo-Profile": "visitante" });
     } catch {
-      return json(response, 503, { ok: false, error: "O ELO está indisponível agora. Tente novamente." });
+      const diagnostic = failure || safeDiagnostic("core_response", upstreamStatus);
+      console.error("ELO_VISITOR_DIAGNOSTIC", JSON.stringify(diagnostic));
+      return json(response, 503, {
+        ok: false,
+        error: "O ELO está indisponível agora. Tente novamente.",
+        diagnostic
+      });
     }
   };
 }

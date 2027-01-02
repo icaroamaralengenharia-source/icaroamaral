@@ -16,7 +16,9 @@ function limitProviderCalls(providerFetch) {
     calls = calls.filter(at => at > now - oneDay);
     const recent = calls.filter(at => at > now - 60000).length;
     if (active >= 4 || recent >= 24 || calls.length >= 300) {
-      throw new Error("Limite do serviço de conversa atingido.");
+      const error = new Error("Limite do serviço de conversa atingido.");
+      error.code = "ELO_VISITOR_PROVIDER_LIMIT";
+      throw error;
     }
     calls.push(now);
     active += 1;
